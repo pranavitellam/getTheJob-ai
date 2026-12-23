@@ -9,6 +9,7 @@ const blacklistTokenSchema = new mongoose.Schema({
     timestamps: true, // token is blaclisted now, so we can set an expiry time for it, after which it will be removed from the blacklist
 });
 
+blacklistTokenSchema.index({createdAt:1}, {expireAfterSeconds:86400});
 // create a model for the blacklist tokens
 const tokenBlacklistModel = mongoose.model("blacklistTokens", blacklistTokenSchema);
 
