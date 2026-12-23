@@ -22,7 +22,7 @@ export const useInterview = () => {
             response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
             setReport(response.interviewReport)
         } catch (error) {
-            console.log(error)
+            window.alert(error.response?.data?.message || "Request failed. Please try again.")
         } finally {
             setLoading(false)
         }
@@ -34,10 +34,11 @@ export const useInterview = () => {
         setLoading(true)
         let response = null
         try {
+            setReport(null)
             response = await getInterviewReportById(interviewId)
             setReport(response.interviewReport)
         } catch (error) {
-            console.log(error)
+            window.alert(error.response?.data?.message || "Request failed. Please try again.")
         } finally {
             setLoading(false)
         }
@@ -51,7 +52,7 @@ export const useInterview = () => {
             response = await getAllInterviewReports()
             setReports(response.interviewReports)
         } catch (error) {
-            console.log(error)
+            window.alert(error.response?.data?.message || "Request failed. Please try again.")
         } finally {
             setLoading(false)
         }
@@ -70,9 +71,11 @@ export const useInterview = () => {
             link.setAttribute("download", `resume_${interviewReportId}.pdf`)
             document.body.appendChild(link)
             link.click()
+            link.remove()
+            setTimeout(() => window.URL.revokeObjectURL(url), 1000)
         }
         catch (error) {
-            console.log(error)
+            window.alert(error.response?.data?.message || "Request failed. Please try again.")
         } finally {
             setLoading(false)
         }
