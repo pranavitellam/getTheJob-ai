@@ -1,13 +1,10 @@
 const { GoogleGenAI } = require("@google/genai")
 const {z} = require("zod")
 const {zodToJsonSchema} = require("zod-to-json-schema")
-const puppeteer = require("puppeteer-core");
-const chromium = require("@sparticuz/chromium");
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY
-})
-
+function client() {
+    if (!process.env.GOOGLE_GENAI_API_KEY) throw new Error("AI unavailable");
+    return new GoogleGenAI({apiKey:process.env.GOOGLE_GENAI_API_KEY});
+}
 const interviewReportSchema = z.object({
 
     matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
@@ -44,107 +41,39 @@ async function generateInterviewReport({resume, selfDescription, jobDescription}
                         Job Description: ${jobDescription}
                     `;
     
-    const response = await ai.models.generateContent({
-        model:"gemini-3.5-flash", 
+    const response = await client().models.generateContent({
+        model:process.env.GEMINI_MODEL || "gemini-3.5-flash", 
         contents: prompt,
         config: {
             // AI's report's format
             responseMimeType: "application/json",
-            responseSchema: zodToJsonSchema(interviewReportSchema)
+            responseJsonSchema: zodToJsonSchema(interviewReportSchema)
         }
     })
 
-    try {
-        console.log("RAW RESPONSE:");
-        console.log(response.text);
-
-        const parsed = JSON.parse(response.text);
-
-        const report = Array.isArray(parsed)
-            ? parsed[0]
-            : parsed;
-
-        return interviewReportSchema.parse(report);
-
-    } catch (err) {
-
-        console.error("Error parsing AI response:");
-        console.error(err);
-
-        console.log("RAW RESPONSE:");
-        console.log(response.text);
-
-        throw err;
-    }
-
+    const parsed = JSON.parse(response.text);
+    return interviewReportSchema.parse(Array.isArray(parsed) ? parsed[0] : parsed);
 }
 
 async function generatePdfFromHtml(htmlContent) {
+    const {default: puppeteer} = await import("puppeteer-core");
+    const local = process.env.CHROME_PATH;
+    const chromium = local ? null : (await import("@sparticuz/chromium")).default;
     const browser = await puppeteer.launch({
-        executablePath: await chromium.executablePath(),
+        executablePath: local || await chromium.executablePath(),
         headless: true,
-        args: chromium.args,
+        args: local ? [] : chromium.args
     });
-
-    const page = await browser.newPage();
-
-    // console.log(htmlContent);
-
-    const fs = require('fs');
-    fs.writeFileSync('debug.html', htmlContent);
-
-
-    await page.setContent(htmlContent, { waitUntil: "networkidle0" })
-
-    await page.screenshot({
-        path: "fullpage.png",
-        fullPage: true
-    });
-
-    const height = await page.evaluate(() => {
-        return document.documentElement.scrollHeight;
-    });
-
-    console.log("HEIGHT =", height);
-
-    const dims = await page.evaluate(() => ({
-        body: document.body.scrollHeight,
-        html: document.documentElement.scrollHeight
-    }));
-
-    console.log(dims);
-
-    await page.evaluateHandle('document.fonts.ready');
-
-    
-    await page.addStyleTag({
-    content: `
-        .exp-header {
-            page-break-inside: auto !important;
-        }
-
-        .contact-info {
-            page-break-inside: auto !important;
-        }
-    `
-});
-    
-    // pdf's data will be present in a buffer format -- which will be returned ny puppeteer
-    const pdfBuffer = await page.pdf({
-        format: "A4",
-        printBackground: true,
-        preferCSSPageSize: true,
-        margin: {
-            top: "0mm",
-            right: "0mm",
-            bottom: "0mm",
-            left: "0mm"
-        }
-    });
-
-    await browser.close()
-
-    return pdfBuffer
+    try {
+        const page = await browser.newPage();
+        await page.setJavaScriptEnabled(false);
+        await page.setRequestInterception(true);
+        page.on("request", request => request.url().startsWith("data:") ? request.continue() : request.abort());
+        await page.setContent(htmlContent, {waitUntil:"load"});
+        return await page.pdf({format:"A4",printBackground:true,preferCSSPageSize:true});
+    } finally {
+        await browser.close();
+    }
 }
 
 async function generateResumePdf({resume, selfDescription, jobDescription}){
@@ -166,34 +95,15 @@ async function generateResumePdf({resume, selfDescription, jobDescription}){
 
                         Do not include titles such as "Aspiring", "Engineer", "Developer", "Enthusiast", "Student", or similar headings below the candidate's name.`;
     
-    let response;
-
-    try {
-        response = await ai.models.generateContent({
-            model: "gemini-3.5-flash",
+    const response = await client().models.generateContent({
+            model: process.env.GEMINI_MODEL || "gemini-3.5-flash",
             contents: prompt,
             config: {
                 responseMimeType: "application/json",
-                responseSchema: zodToJsonSchema(resumePdfSchema),
+                responseJsonSchema: zodToJsonSchema(resumePdfSchema),
             }
         })
-    } catch (error) {
-        if(error.response?.status === 429) {
-            alert(
-                "AI service is currently busy. Please try again in a few minutes."
-            );
-            return;
-        }
-
-        alert(
-            error.response?.data?.message ||
-            "Something went wrong."
-        );
-
-        console.error(error);
-    }
-
-    const jsonContent = JSON.parse(response.text)
+    const jsonContent = resumePdfSchema.parse(JSON.parse(response.text))
 
     const pdfBuffer = await generatePdfFromHtml(jsonContent.html)
 
