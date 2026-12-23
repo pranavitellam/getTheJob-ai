@@ -1,0 +1,6 @@
+**/.env*
+!**/.env.example
+**/debug.html
+**/fullpage.png
+node_modules/
+dist/
