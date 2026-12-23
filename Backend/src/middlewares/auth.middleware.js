@@ -16,7 +16,7 @@ async function authUser(req, res, next) {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] })
 
         req.user = decoded; // attach the decoded user info to the request object
         next(); // proceed to the next middleware or route handler
