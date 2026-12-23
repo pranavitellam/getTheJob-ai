@@ -6,60 +6,45 @@ const interviewReportModel = require("../models/interviewReport.model")
  * @description Controller to generate interview report based on user self description, resume and job description.
  */
 async function generateInterviewReportController(req, res) {
-    try {
-        if (!req.file) {
-            return res.status(400).json({
-                message: "Resume file is required"
-            });
+    const { selfDescription = "", jobDescription } = req.body || {};
+    if (typeof jobDescription !== "string" || !jobDescription.trim() ||
+        typeof selfDescription !== "string" || (!req.file && !selfDescription.trim()))
+        return res.status(400).json({message:"Provide a job description and a PDF or self description."});
+    let resume = "";
+    if (req.file) {
+        if (req.file.buffer.toString("ascii",0,5) !== "%PDF-")
+            return res.status(400).json({message:"Please select a PDF."});
+        const parser = new pdfParse.PDFParse({data: new Uint8Array(req.file.buffer)});
+        try {
+            resume = (await parser.getText({pageJoiner:""})).text.trim();
+            if (!resume) throw new Error("Empty PDF");
+        } catch {
+            return res.status(422).json({message:"Please upload a readable text PDF."});
+        } finally {
+            await parser.destroy();
         }
-        
-        
-        const resumeContent =
-            await (
-                new pdfParse.PDFParse(
-                    Uint8Array.from(req.file.buffer)
-                )
-            ).getText();
-
-        const { selfDescription, jobDescription } = req.body;
-
-        const interviewReportByAi =
-            await generateInterviewReport({
-                resume: resumeContent.text,
-                selfDescription,
-                jobDescription
-            });
-
-        console.log(
-            JSON.stringify(
-                interviewReportByAi,
-                null,
-                2
-            )
-        );
-
-        const interviewReport =
-            await interviewReportModel.create({
-                user: req.user.id,
-                resume: resumeContent.text,
-                selfDescription,
-                jobDescription,
-                ...interviewReportByAi
-            });
-
-        return res.status(201).json({
-            message: "Interview report generated successfully!",
-            interviewReport
-        });
-
-    } catch (err) {
-
-        console.error(err);
-
-        return res.status(500).json({
-            message: err.message
-        });
     }
+    const interviewReportByAi =
+        await generateInterviewReport({
+            resume,
+            selfDescription,
+            jobDescription
+        });
+
+    const interviewReport =
+        await interviewReportModel.create({
+            user: req.user.id,
+            resume,
+            selfDescription,
+            jobDescription,
+            ...interviewReportByAi
+        });
+
+    return res.status(201).json({
+        message: "Interview report generated successfully!",
+        interviewReport
+    });
+
 }
 
 /**
@@ -98,48 +83,33 @@ async function getAllInterviewReportsController(req, res) {
  * @description Controller to generate resume PDF based on user's self description, resume and job description.
  */
 async function generateResumePdfController(req, res) {
-    try {
-        const { interviewReportId } = req.params;
+    const { interviewReportId } = req.params;
 
-        const interviewReport =
-            await interviewReportModel.findById(interviewReportId);
+    const interviewReport =
+        await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id });
 
-        if (!interviewReport) {
-            return res.status(404).json({
-                message: "Interview report not found."
-            });
-        }
-
-        const { resume, jobDescription, selfDescription } = interviewReport;
-
-        const pdfBuffer = await generateResumePdf({
-            resume,
-            jobDescription,
-            selfDescription
-        });
-
-        res.set({
-            "Content-Type": "application/pdf",
-            "Content-Disposition":
-                `attachment; filename=resume_${interviewReportId}.pdf`
-        });
-
-        res.send(pdfBuffer);
-
-    } catch (error) {
-        console.error(error);
-
-        if (error.message === "AI_QUOTA_EXCEEDED") {
-            return res.status(429).json({
-                message:
-                    "Gemini API quota exceeded. Please try again later."
-            });
-        }
-
-        return res.status(500).json({
-            message: "Failed to generate resume PDF."
+    if (!interviewReport) {
+        return res.status(404).json({
+            message: "Interview report not found."
         });
     }
+
+    const { resume, jobDescription, selfDescription } = interviewReport;
+
+    const pdfBuffer = await generateResumePdf({
+        resume,
+        jobDescription,
+        selfDescription
+    });
+
+    res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition":
+            `attachment; filename=resume_${interviewReportId}.pdf`
+    });
+
+    res.send(Buffer.from(pdfBuffer));
+
 }
 
 module.exports = { generateInterviewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }

@@ -1,166 +1,50 @@
-const userModel = require('../models/user.model');
-const bcrypt = require('bcryptjs');
+const User = require("../models/user.model");
+const Blacklist = require("../models/blacklist.model");
 const jwt = require("jsonwebtoken");
-const tokenBlacklistModel = require('../models/blacklist.model');
+const bcrypt = require("bcryptjs");
+const { randomUUID } = require("node:crypto");
 
-/**
- * @name registerUserController
- * @description Register a new user, expects username, email and password in the request body
- * @access Public
- */
-async function registerUserController(req, res) {
-    const { username, email, password } = req.body;
-    if(!username || !email || !password) {
-        return res.status(400).json({
-            success: false,
-            message: "Please provide username, email and password"
-        });
-    }
-    const isUserAlreadyExists = await userModel.findOne({
-        $or: [{ username}, { email }]
-    });
-    if(isUserAlreadyExists) {
-        return res.status(400).json({
-            message: "User with this username or email already exists"
-        });
-    }
+const production = process.env.NODE_ENV === "production";
+const cookie = { path: "/", httpOnly: true, secure: production, sameSite: production ? "none" : "lax" };
+const view = ({_id, username, email}) => ({id:_id, username, email});
+const valid = value => typeof value === "string" && !!value.trim();
 
-    // hash the password before saving to the database
-    const hash = await bcrypt.hash(password, 10);
-    const user = new userModel({
-        username,
-        email,
-        password: hash,
-    });
-
-    await user.save(); // save to mongoDB
-
-    // TOKEN creation 
-    const token = jwt.sign(
-        { id: user._id, username: user.username },
-        process.env.JWT_SECRET,
-        { expiresIn: '1d' } // token will expire in 1 day
-
-    );
-
-    // set this token in the COOKIE
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite:
-            process.env.NODE_ENV === "production"
-                ? "none"
-                : "lax",
-        maxAge: 24 * 60 * 60 * 1000
-    });
-
-    res.status(201).json({message: "User registered successfully",
-        user: {
-            id: user._id,
-            username: user.username,
-            email: user.email,
-        }
-    });
-
+function session(res, user, status, message) {
+  const token = jwt.sign({id:user._id, username:user.username}, process.env.JWT_SECRET,
+    {expiresIn:"1d", jwtid:randomUUID(), algorithm:"HS256"});
+  res.cookie("token", token, {...cookie, maxAge:86400000});
+  return res.status(status).json({message, user:view(user)});
 }
 
-/**
- * @name loginUserController
- * @description Login a user, expects email and password in the request body
- * @access Public
- */
-async function loginUserController(req, res) {
-    const { email, password } = req.body;
+exports.registerUserController = async (req,res) => {
+  const {username, email, password} = req.body || {};
+  if (![username,email,password].every(valid) || !/^\S+@\S+\.\S+$/.test(email.trim()) ||
+      Buffer.byteLength(password) > 72)
+    return res.status(400).json({message:"Enter a username, valid email and password of up to 72 bytes."});
+  const data = {username:username.trim(),email:email.trim()};
+  if (await User.exists({$or:[{username:data.username},{email:data.email}]}))
+    return res.status(409).json({message:"Username or email already registered"});
+  const user = await User.create({...data,password:await bcrypt.hash(password,10)});
+  return session(res,user,201,"User registered successfully");
+};
 
-    const user = await userModel.findOne({ email });
-    if(!user) {
-        return res.status(400).json({message: "Invalid email or password"});
-    }
+exports.loginUserController = async (req,res) => {
+  const {email,password} = req.body || {};
+  const user = valid(email) && valid(password) && await User.findOne({email:email.trim()});
+  if (!user || !await bcrypt.compare(password,user.password))
+    return res.status(401).json({message:"Invalid email or password"});
+  return session(res,user,200,"User logged in successfully");
+};
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+exports.logoutUserController = async (req,res) => {
+  const token = req.cookies.token;
+  res.clearCookie("token",cookie);
+  if (token) await Blacklist.create({token});
+  res.json({message:"User logged out successfully"});
+};
 
-    if(!isPasswordValid) {
-        return res.status(400).json({message: "Invalid email or password"});
-    }
-
-    // TOKEN creation
-    const token = jwt.sign(
-        { id: user._id, username: user.username },
-        process.env.JWT_SECRET,
-        { expiresIn: '1d' } // token will expire in 1 day
-
-    );
-
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite:
-            process.env.NODE_ENV === "production"
-                ? "none"
-                : "lax",
-        maxAge: 24 * 60 * 60 * 1000
-    });
-
-    res.status(200).json({message: "User logged in successfully",
-        user: {
-            id: user._id,
-            username: user.username,
-            email: user.email,
-        }
-    });
-}
-
-/**
- * @name logoutUserController
- * @description clear token from user cookie and add the token in blacklist
- * @access Public
- */
-async function logoutUserController(req, res) {
-    // console.log("Cookies:", req.cookies);
-
-    const token = req.cookies.token;
-
-    // console.log("Token:", token);
-
-    if(token) {
-        const result = await tokenBlacklistModel.create({ token });
-        // console.log("Inserted:", result);
-    }
-
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite:
-            process.env.NODE_ENV === "production"
-                ? "none"
-                : "lax",
-    });
-
-    res.status(200).json({
-        message: "User logged out successfully"
-    });
-}
-
-/**
- * @name getMeController
- * @description Get the current logged in user details, expects token in the cookie
- * @access Private
- */
-async function getMeController(req, res) {
-    const user = await userModel.findById(req.user.id).select("-password"); // exclude password from the response
-
-    res.status(200).json({
-        message: "User details fetched successfully",
-        user: {
-            id: user._id,
-            username: user.username,
-            email: user.email
-        }
-    });
-}
-module.exports = {
-    registerUserController,
-    loginUserController,
-    logoutUserController,
-    getMeController,
+exports.getMeController = async (req,res) => {
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({message:"Please sign in again"});
+  res.json({user:view(user)});
 };
