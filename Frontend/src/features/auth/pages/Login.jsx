@@ -11,10 +11,18 @@ const Login = () => {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
 
+    const [error, setError] = useState("")
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await handleLogin({email, password}); // manages everything --> loadingState = true, call api, where-we-store-users data from frontend
-        navigate("/");
+        setError("")
+        try {
+            await handleLogin({email, password}); // manages everything --> loadingState = true, call api, where-we-store-users data from frontend
+            navigate("/");
+        } catch (err) {
+            setError(err.response?.status === 401 && err.config?.method === "get"
+                ? "Session cookie unavailable. Enable cookies and sign in again."
+                : err.response?.data?.message || "Cannot complete this request. Please try again later.")
+        }
     }
 
     if(loading){
@@ -27,18 +35,19 @@ const Login = () => {
             <h1>Login</h1>
             {/* wants email & password */}
 
+            {error && <p role="alert">{error}</p>}
             <form onSubmit={handleSubmit}>
                 <div className="input-group">
                     <label htmlFor="email">Email</label>
                     <input 
                     onChange={(e) => { setEmail(e.target.value)}}
-                    type="email" id="email" name="email" placeholder="Enter your email address" />
+                    type="email" required value={email} id="email" name="email" placeholder="Enter your email address" />
                 </div>
                 <div className="input-group">
                     <label htmlFor="password">Password</label>
                     <input 
                     onChange={(e) => {setPassword(e.target.value)}}
-                    type="password" id="password" name="password" placeholder="Enter your password" />
+                    type="password" required value={password} id="password" name="password" placeholder="Enter your password" />
                 </div>
                 <button className="button primary-button" type="submit">Login</button>
             </form>
