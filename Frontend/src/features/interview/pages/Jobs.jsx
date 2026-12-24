@@ -68,7 +68,7 @@ export default function Jobs({report}){
      <p>{report?"Start with your interview role or explore another field.":"Search selected employer career pages. No résumé needed."}</p>
    </header>
    <div className="filters">
-     <label>Role or skill<input type="search" placeholder="Mobile robotics" value={filters.role} onChange={e=>update({role:e.target.value})}/></label>
+     <label>Role or skill<input type="search" placeholder="Enter a job title or skill" value={filters.role} onChange={e=>update({role:e.target.value})}/></label>
      <label>Location<input type="search" placeholder="City, country or remote" value={filters.place} onChange={e=>update({place:e.target.value})}/></label>
      <label><input type="checkbox" checked={filters.early} onChange={e=>update({early:e.target.checked})}/> Internships &amp; early careers</label>
    </div>
@@ -117,7 +117,7 @@ export default function Jobs({report}){
          {!shown.length&&<p>{simulation&&onlyGain?"No additional openings at this target. Uncheck the filter to see all results.":"No matches on these boards."} <button onClick={()=>update({early:false,place:"",role:filters.place||filters.early?filters.role:""})}>{filters.place||filters.early?"Search all locations and levels":"Browse all roles"}</button></p>}
          {shown.slice(0,limit).map(j=><article key={j.url}>
             {career.items.some(i=>i.url===j.url)?<button className="track" onClick={()=>setMode("Applications")}>Track application</button>:<button className="track" onClick={()=>save({action:"track",url:j.url,stage:"Saved",plan:report?._id})}>Save job</button>}
-            <p>{j.company} · {j.location}</p>
+            <p>{j.company} · {j.location}{j.reason && " · "+j.reason}</p>
             <h3><a href={j.url} target="_blank" rel="noopener noreferrer">{j.title} ↗</a></h3>
             {(known.length>0||simulation)&&j.coverage!==null&&<>
               <p className="common">{j.coverage}% coverage {simulation&&" → "+j.after+"% simulated"} · {j.have.length} of {j.skills.length} topics</p>

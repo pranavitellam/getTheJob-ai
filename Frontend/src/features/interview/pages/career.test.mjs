@@ -12,3 +12,9 @@ assert.deepEqual(optimize(rows,options,7,100),{names:["ROS","SQL"],hours:7,gain:
 assert.equal(optimize(rows,options,1,75).gain,0)
 assert.equal(alerts(jobs,{since:1,role:"software",place:"India",threshold:50,skills:["Python"]}).length,1)
 console.log("Ranking, budget and alert assertions passed")
+import {search} from "./market.mjs"
+const cases=[["HR analyst","Human Resources Analyst"],["finance analyst","Financial Analyst"],["UI designer","User Interface Designer"],["nurse","Registered Nurse"],["biology teacher","Biology Teacher"],["civil engineer","Senior Civil Engineer"],["mobile robotics","Robotics Engineer"],["SEO","Marketing Specialist"],["QA tester","Quality Assurance Tester"],["supply chain","Supply Chain Coordinator"],["product manager","Product Manager"],["Java","Java Engineer"]]
+const listings=cases.map(([,title])=>({title,location:"Bengaluru",skills:title==="Robotics Engineer"?["Robotics"]:title==="Marketing Specialist"?["SEO"]:[]}))
+listings.push({title:"JavaScript Engineer",location:"Bangalore",skills:[]})
+for(const [role,title] of cases)assert.deepEqual(search(listings,{role,place:"Bangalore"}).map(j=>j.title),[title],role)
+console.log("12 role matching assertions passed")
