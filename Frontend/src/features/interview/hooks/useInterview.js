@@ -83,7 +83,7 @@ export const useInterview = () => {
 
     useEffect(() => {
         if (interviewId) {
-            getReportById(interviewId)
+            if (report?._id !== interviewId) getReportById(interviewId)
         } else {
             getReports()
         }
