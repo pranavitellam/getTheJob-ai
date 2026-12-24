@@ -29,7 +29,16 @@ async function generateInterviewReportController(req, res) {
     if (stream) {
         res.set("Content-Type", "application/x-ndjson; charset=utf-8");
         res.set("Cache-Control", "no-store, no-transform");
-        send({stage:"read"});
+        const terms = text => text.toLowerCase().match(/[\p{L}\d]+(?:[.-][\p{L}\d]+)*(?:\+\+|#)?/gu) || [];
+        const profile = new Set(terms(resume + " " + selfDescription));
+        const ignore = new Set(terms("the and for from are have will with that this must your you our their they about using work working years experience skills strong required knowledge good team candidate looking role ability responsibilities requirements including developer junior senior should such into professional other able write company position"));
+        const counts = new Map();
+        for (const word of terms(jobDescription)) {
+            if (ignore.has(word) || /^\d+$/.test(word) || (word.length < 3 && !["ai","ml","go","ux","ui","c#","r","c"].includes(word))) continue;
+            counts.set(word, (counts.get(word) || 0) + 1);
+        }
+        const keywords = [...counts.keys()].sort((a,b) => counts.get(b) - counts.get(a)).slice(0,12);
+        send({stage:"read", found:keywords.filter(k => profile.has(k)), missing:keywords.filter(k => !profile.has(k))});
     }
     try {
     const interviewReportByAi =
