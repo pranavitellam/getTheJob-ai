@@ -148,7 +148,9 @@ async function refresh(){
    }
  }
  await Promise.all(Array.from({length:3},worker))
- return snapshot(day,now)
+ const data=await snapshot(day,now)
+ try{await require("./history").record(mongoose.connection,data)}catch(err){console.error("Market snapshot",err.name)}
+ return data
 }
 async function snapshot(day,now){
  const rows=await mongoose.connection.collection("public_job_boards").find({day}).toArray()
@@ -170,6 +172,9 @@ async function get(wait=false){
  return running
 }
 module.exports=async(req,res)=>{
+ if(req.path.endsWith("/jobs")&&req.query?.history==="1"){
+   return res.json({days:await require("./history").history(mongoose.connection)})
+ }
  const {count,total,checked,jobs,refreshing}=await get(req.path.endsWith("refresh"))
  if(req.path.endsWith("refresh")){
    if(process.env.CRON_SECRET && req.get("Authorization")==="Bearer "+process.env.CRON_SECRET)
