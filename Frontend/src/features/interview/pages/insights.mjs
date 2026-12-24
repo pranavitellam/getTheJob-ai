@@ -1,9 +1,13 @@
 export function family(title){
- const label=title.split(/\s[|\u2013\u2014-]\s|[,([]/)[0]
+ const label=title.replace(/\bfull[- ]?stack\b/gi,"Full Stack").replace(/\bfront[- ]end\b/gi,"Frontend").replace(/\bback[- ]end\b/gi,"Backend").split(/\s[|\u2013\u2014-]\s|[,([]/)[0]
    .replace(/\b(senior|sr|jr|junior|principal|staff|associate|graduate|entry level|trainee)\b\.?/gi," ")
    .replace(/\s+(?:i{1,3}|iv|[1-4]|intern(ship)?)\s*$/i,"")
    .replace(/\s+/g," ").trim()
  return label.length>2?label:title.trim()
+}
+
+export function eligible(job){
+ return !job.titleOnly && job.skills.length>0 && !/\b(talent (community|pool|network)|general application|expression of interest|open application)\b/i.test(job.title)
 }
 
 export function analyze(jobs,known,target=75){
@@ -12,7 +16,7 @@ export function analyze(jobs,known,target=75){
  let sample=0
  for(const job of jobs){
    const skills=[...new Set(job.skills)]
-   if(job.titleOnly||!skills.length)continue
+   if(!eligible(job))continue
    sample++
    const name=family(job.title), key=name.toLowerCase()
    if(!groups.has(key))groups.set(key,{name,jobs:[],hits:0,total:0,shared:new Set()})

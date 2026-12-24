@@ -3,6 +3,7 @@ import api from "../../../api"
 import {search,focus,alerts} from "./market.mjs"
 import {rank,extract} from "./intelligence"
 import {Simulator,Github,Tracker,Alerts} from "./Career"
+import {eligible} from "./insights.mjs"
 import Insights from "./Insights"
 import "./jobs.css"
 
@@ -32,7 +33,9 @@ export default function Jobs({report}){
  const [error,setError]=useState(false)
  const [retry,setRetry]=useState(0)
  const [limit,setLimit]=useState(25)
- const [topic,setTopic]=useState("")
+ const [topic,selectTopic]=useState("")
+ const [evidenceOnly,setEvidenceOnly]=useState(false)
+ const setTopic=value=>{selectTopic(value);setEvidenceOnly(false)}
  const [latest,setLatest]=useState(false)
  const [all,setAll]=useState(false)
  const [compare,setCompare]=useState(false)
@@ -61,7 +64,7 @@ export default function Jobs({report}){
  const choices=topics.map(([name])=>name).filter(name=>!known.includes(name))
  const ranked=useMemo(()=>rank(results,known,added),[results,known,added])
  const simulation=mode==="Simulator"
- const shown=ranked.filter(j=>(!topic||j.skills.includes(topic))&&(!simulation||!onlyGain||(j.coverage!==null&&j.coverage<target&&j.after>=target)))
+ const shown=ranked.filter(j=>(!evidenceOnly||eligible(j))&&(!topic||j.skills.includes(topic))&&(!simulation||!onlyGain||(j.coverage!==null&&j.coverage<target&&j.after>=target)))
  if(latest)shown.sort((a,b)=>b.date-a.date)
  else if(known.length||simulation)shown.sort((a,b)=>((simulation?b.after:b.coverage)??-1)-((simulation?a.after:a.coverage)??-1)||b.score-a.score)
  const newJobs=useMemo(()=>alerts(feed?.jobs||[],career.watch),[feed,career.watch])
@@ -93,7 +96,7 @@ export default function Jobs({report}){
    {!feed&&!error&&<p role="status">Checking employer listings…</p>}
    {feed&&<>
      <p className="source">{feed.count} of {feed.total} employer boards checked · {new Date(feed.checked).toLocaleString()} · {feed.jobs.length.toLocaleString()} indexed listings · {feed.refreshing?"Checking more employers…":"Daily refresh"}</p>
-     {mode==="Career insights"&&<Insights results={results} names={names} known={known} uploaded={uploaded} apply={skills=>{reset();setEdit(null);setUploaded(skills)}} clear={()=>{reset();setEdit(null);setUploaded(null)}} review={()=>setMode("My skills")} show={skill=>{reset();setTopic(skill);setMode("Matches")}}/>}
+     {mode==="Career insights"&&<Insights results={results} names={names} known={known} uploaded={uploaded} apply={skills=>{reset();setEdit(null);setUploaded(skills)}} clear={()=>{reset();setEdit(null);setUploaded(null)}} review={()=>setMode("My skills")} show={skill=>{reset();setTopic(skill);setEvidenceOnly(true);setMode("Matches")}}/>}
      {mode==="Alerts"&&<Alerts career={career} save={save} feed={feed} filters={filters} known={known}/>}
      {mode==="My skills"&&<div className="career"><h3>My skills</h3><p>Review detected skills or enter your own. Changes affect this session. Only select skills you can demonstrate.</p>
       <div className="choices">{names.map(name=><label key={name}><input type="checkbox" checked={known.includes(name)} onChange={()=>{reset();setEdit(known.includes(name)?known.filter(k=>k!==name):[...known,name])}}/>{name}</label>)}</div>
@@ -120,6 +123,7 @@ export default function Jobs({report}){
          {topics.length>0&&<p>Counts use a curated keyword list. A mention may be optional.</p>}
        </aside>
        <div>
+         {evidenceOnly&&<p>Showing descriptions used in Career insights. <button onClick={()=>setTopic("")}>Clear filter</button></p>}
          <div className="summary"><h3 aria-live="polite">{shown.length} openings{topic?" · "+topic:""}</h3>
          <select aria-label="Sort openings" value={latest?"date":"match"} onChange={e=>setLatest(e.target.value==="date")}><option value="match">Best match</option><option value="date">Recently posted or updated</option></select></div>
          {!shown.length&&<p>{simulation&&onlyGain?"No additional openings at this target. Uncheck the filter to see all results.":"No matches on these boards."} <button onClick={()=>update({early:false,place:"",role:filters.place||filters.early?filters.role:""})}>{filters.place||filters.early?"Search all locations and levels":"Browse all roles"}</button></p>}
