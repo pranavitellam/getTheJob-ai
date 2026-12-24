@@ -1,3 +1,4 @@
+import Jobs from "./Jobs"
 import { useInterview } from '../hooks/useInterview.js'
 import { useState, useRef } from "react"
 import { useNavigate } from "react-router"
@@ -34,6 +35,8 @@ const Home = () => {
         if (data?._id) navigate(`/interview/${data._id}`)
     }
 
+    if (new URLSearchParams(window.location.search).has("jobs")) return <div className="home-page"><header className="mast"><a className="brand" href="/">GetTheJob</a><a href="/">Interview plans</a></header><Jobs /></div>
+
     if (loading && progress) {
         const preview = progress.preview
         return <main className="home-page">
@@ -69,7 +72,7 @@ const Home = () => {
     return (
         <div className='home-page'>
 
-            <div className="mast"><a href="/" className="brand">GetTheJob</a>{reports.length > 0 && <a href="#plans">My plans ↓</a>}</div>
+            <div className="mast"><a href="/" className="brand">GetTheJob</a><a href="/?jobs=1">Off-campus jobs</a>{reports.length > 0 && <a href="#plans">My plans ↓</a>}</div>
             <header className='page-header'>
                 <h1>Build your <span className='highlight'>interview plan</span></h1>
                 <p>Compare your résumé with a job listing and practice questions tailored to the role.</p>

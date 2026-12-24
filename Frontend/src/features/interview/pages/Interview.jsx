@@ -1,9 +1,11 @@
+import Jobs from "./Jobs"
 import { useInterview } from '../hooks/useInterview.js'
 import { useParams } from 'react-router-dom'
 import { useState  } from 'react'
 
 
 const NAV_ITEMS = [
+    { id:"jobs", label:"Off-campus jobs" },
     { id: 'technical', label: 'Technical Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>) },
     { id: 'behavioral', label: 'Behavioral Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>) },
     { id: 'roadmap', label: 'Roadmap', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>) },
@@ -108,7 +110,8 @@ const Interview = () => {
                 <div className='interview-divider' />
 
                 {/* ── Center Content ── */}
-                <main className='interview-content'>
+                {activeNav === "jobs" ? <Jobs report={report}/> : <>
+                <main className="interview-content">
                     {activeNav === 'technical' && (
                         <section>
                             <div className='content-header'>
@@ -169,7 +172,7 @@ const Interview = () => {
                         </div>
                     </div>
 
-                </aside>
+                </aside></>}
             </div>
         </div>
     )

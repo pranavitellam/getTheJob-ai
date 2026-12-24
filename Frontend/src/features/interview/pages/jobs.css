@@ -1,0 +1,27 @@
+.jobs{grid-column:1/-1;min-width:0;padding-bottom:32px}
+.jobs header{margin:12px 0 24px}
+.jobs h2{font-size:clamp(32px,4vw,48px);color:#0c493b}
+.jobs h3{font-size:25px}
+.jobs p,.jobs small{color:#515e55;font-size:14px;margin:8px 0}
+.jobs .filters,.jobs .summary{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.jobs .filters label{font-size:14px;font-weight:bold}
+.jobs .filters label:not(:last-child){flex:1;min-width:min(100%,230px)}
+.jobs input[type=search],.jobs select{display:block;padding:12px;border:1px solid #a5afa6;border-radius:2px;background:#fff;width:100%;font:16px Arial;margin-top:6px}
+.jobs input[type=checkbox]{accent-color:#0c493b}
+.jobs select{width:auto;max-width:100%;font-size:14px;padding:8px}
+.jobs .source{margin:20px 0 30px;border-bottom:1px solid #cdd1c8;padding-bottom:16px}
+.jobs .market{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,28%);gap:6%;align-items:start}
+.jobs aside{grid-column:2;grid-row:1;border-top:4px solid #0c493b;padding-top:14px}
+.jobs aside button{display:flex;width:100%;position:relative;justify-content:space-between;padding:12px 0 8px;border-bottom:1px solid #cdd1c8}
+.jobs aside button[aria-pressed=true]{background:#daebdf}
+.jobs aside i{position:absolute;bottom:0;height:3px;background:#17624c}
+.jobs .summary{justify-content:space-between;border-bottom:1px solid #232d27;padding-bottom:12px}
+.jobs article{padding:16px 0;border-bottom:1px solid #cdd1c8}
+.jobs article a{font-size:23px;text-decoration:none}
+.jobs article a:hover,.jobs p button{text-decoration:underline}
+.jobs .common{color:#0c493b;font-weight:bold}
+.jobs .primary-button{margin-top:16px}
+.mast .brand{margin-right:auto}
+.interview-nav .nav-content{flex-wrap:wrap}
+@media(max-width:880px){.jobs .market{grid-template-columns:1fr;gap:24px}.jobs aside{grid-column:1}.jobs aside button{padding-top:6px}.interview-nav{flex-wrap:wrap}.mast{gap:10px;font-size:13px}}
+@media(max-width:680px){.interview-nav .nav-content{display:grid;grid-template-columns:1fr 1fr}.mast{height:auto;min-height:66px;flex-wrap:wrap}.jobs .filters{gap:12px}}
