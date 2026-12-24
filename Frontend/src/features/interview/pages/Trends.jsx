@@ -20,6 +20,11 @@ export default function Trends({feed}){
    }).catch(()=>{if(!ctrl.signal.aborted)setFailed(true)})
    return ()=>ctrl.abort()
  },[feed,retry])
+ useEffect(()=>{
+   if(days?.length!==0||failed)return
+   const timer=setTimeout(()=>setRetry(n=>n+1),30000)
+   return ()=>clearTimeout(timer)
+ },[days,failed])
  const reload=<button onClick={()=>setRetry(retry+1)}>Refresh history</button>
  if(failed)return <p role="alert">History unavailable. {reload}</p>
  if(!days?.length)return <p role="status">{days?"Waiting for the first completed daily refresh.":"Loading market history..."} {reload}</p>
@@ -41,9 +46,9 @@ export default function Trends({feed}){
      <label>Period<select value={range} onChange={e=>setRange(+e.target.value)}>{[7,30,90].map(n=><option value={n} key={n}>{n} days</option>)}</select></label>
    </div>
    {last?<><div className="trendValue">{format(last.value)}</div>
-     <p>{last.date} &middot; {last.day.count} of {last.day.total} boards responded globally &middot; {observed.length} measured days</p>
+     <p>{last.date} &middot; {last.day.count} of {last.day.total} boards responded globally &middot; {observed.length} measured {observed.length===1?'day':'days'}</p>
      {metric==="share"&&<p>{selected} appeared in {new Map(last.row.skills).get(selected)||0} of {last.row.sample} descriptions with tracked skills. Optional mentions count.</p>}
-     {metric==="firstSeen"&&<p>First seen by GetTheJob. Older listings can appear when a new board joins.</p>}
+     {metric==="firstSeen"&&<p>First seen by GetTheJob. The initial import and new boards can include older listings.</p>}
      <div className="trendBars" aria-hidden="true">{points.map(p=><div key={p.date} title={p.date+" / "+(p.value==null?"No data":format(p.value))}><i style={{height:p.value==null?0:100*p.value/peak+"%",minHeight:p.value==null?0:2}}/></div>)}</div>
      <div className="trendDates"><small>{points[0].date}</small><small>{points.at(-1).date}</small></div>
      <p>{observed.length===1?"First observation in this period. Changes appear after a second measured day.":(diff>0?"+":"")+(metric==="share"?diff.toFixed(1)+" percentage points":format(diff))+" since "+first.date+"."} Blank columns indicate missing data. Changes in board coverage can affect totals.</p>
