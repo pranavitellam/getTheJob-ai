@@ -17,6 +17,21 @@ const boards = {
   "a:elevenlabs":"ElevenLabs", "a:replit":"Replit", "a:cohere":"Cohere", "a:deel":"Deel"
 }
 const topics = [
+ ["Recruiting",/recruiting|recruitment|talent acquisition/],["Payroll",/payroll/],["Employee relations",/employee relations/],
+ ["Workday",/\bworkday\b/],["Compensation planning",/compensation planning/],["Performance management",/performance management/],
+ ["Accounting",/accounting/],["Auditing",/\baudits?\b|auditing/],["Budgeting",/budgeting/],["Forecasting",/forecasting/],
+ ["Risk management",/risk management/],["Financial reporting",/financial reporting/],["Taxation",/taxation|tax compliance/],
+ ["Negotiation",/negotiat(ion|ing|e)/],["Contracts",/contract management|drafting contracts/],["Procurement",/procurement/],
+ ["Supply chain",/supply chain/],["Logistics",/logistics/],["Inventory management",/inventory management/],
+ ["Project management",/project management/],["Market research",/market research/],["Pricing",/pricing strategy/],
+ ["Prototyping",/prototyping/],["Wireframing",/wirefram/],["Typography",/typography/],["Illustrator",/adobe illustrator/],
+ ["Photoshop",/photoshop/],["Copywriting",/copywriting/],["Content strategy",/content strategy/],["Brand strategy",/brand strategy/],
+ ["Google Analytics",/google analytics/],["Google Ads",/google ads/],["Social media",/social media/],["CRM",/\bcrm\b/],
+ ["Lead generation",/lead generation/],["Customer support",/customer support/],["Account management",/account management/],
+ ["Patient care",/patient care/],["Clinical research",/clinical research/],["Medical records",/medical records/],
+ ["Teaching",/\bteaching\b/],["Curriculum design",/curriculum (development|design)/],["Lesson planning",/lesson plan/],
+ ["AutoCAD",/autocad/],["SolidWorks",/solidworks/],["Manufacturing",/manufacturing/],["Quality assurance",/quality assurance/],
+ ["Data analysis",/data analysis/],["Power BI",/power bi/],["A/B testing",/a\/b test/],["Cybersecurity",/cybersecurity|information security/],
  ["ROS",/\bros(?:2| 2)?\b/],["SLAM",/\bslam\b|simultaneous localization/],["Localization",/locali[sz]ation|odometry/],
  ["Sensor fusion",/sensor fusion|kalman/],["Motion planning",/path planning|motion planning|trajectory planning/],
  ["Computer vision",/computer vision|opencv|image processing/],["LiDAR",/lidar/],["Controls",/control systems|control theory|pid control/],
@@ -49,10 +64,10 @@ let running,cache
 async function refresh(){
  const store=mongoose.connection.collection("public_job_boards")
  const now=Date.now(),day=new Date(now).toISOString().slice(0,10)
- const old=await store.find({},{projection:{day:1,attempt:1}}).toArray()
+ const old=await store.find({},{projection:{day:1,attempt:1,version:1}}).toArray()
  const queue=Object.keys(boards).filter(key=>{
    const prev=old.find(o=>o._id===key)
-   return prev?.day!==day && (!prev || now-prev.attempt>1800000)
+   return prev?.version!==2 || (prev?.day!==day && now-prev.attempt>1800000)
  })
  async function worker(){
    while(queue.length){
@@ -70,9 +85,9 @@ async function refresh(){
        const prior=await store.findOne({_id:key})
        const seen=new Map((prior?.jobs||[]).map(j=>[j.url,j.firstSeen||prior.checked]))
        for(const job of jobs)job.firstSeen=seen.get(job.url)||now
-       await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now}},{upsert:true})
+       await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now,version:2}},{upsert:true})
      }catch{
-       await store.updateOne({_id:key},{$set:{attempt:now}},{upsert:true})
+       await store.updateOne({_id:key},{$set:{attempt:now,version:2}},{upsert:true})
      }
    }
  }
