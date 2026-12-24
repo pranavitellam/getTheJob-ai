@@ -30,5 +30,5 @@ export function search(jobs,{role,place,early},description=""){
 export function focus(results){
  const frequencies=new Map()
  for(const job of results)for(const skill of new Set(job.skills))frequencies.set(skill,(frequencies.get(skill)||0)+1)
- return [...frequencies].sort((a,b)=>b[1]-a[1]).slice(0,8)
+ return [...frequencies].sort((a,b)=>b[1]-a[1])
 }

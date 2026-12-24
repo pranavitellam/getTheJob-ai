@@ -12,6 +12,8 @@ export default function Jobs({report}){
  const [limit,setLimit]=useState(10)
  const [topic,setTopic]=useState("")
  const [latest,setLatest]=useState(false)
+ const [all,setAll]=useState(false)
+ const [compare,setCompare]=useState(false)
  useEffect(()=>{
    const controller=new AbortController()
    const load=()=>api.get("/api/interview/jobs",{signal:controller.signal}).then(({data})=>{
@@ -26,9 +28,11 @@ export default function Jobs({report}){
  const description=filters.role===title?report?.jobDescription:""
  const results=useMemo(()=>search(feed?.jobs||[],filters,description),[feed,filters,description])
  const topics=useMemo(()=>focus(results),[results])
+ const profile=[report?.resume,report?.selfDescription].filter(Boolean).join(" ").toLowerCase()
+ const priority=topics.filter(([name])=>!compare||!profile.includes(name.toLowerCase()))
  const shown=results.filter(j=>!topic||j.skills.includes(topic))
  if(latest)shown.sort((a,b)=>b.date-a.date)
- const update=values=>{setTopic("");setLimit(10);setFilters({...filters,...values})}
+ const update=values=>{setTopic("");setAll(false);setLimit(10);setFilters({...filters,...values})}
  return <section className="jobs">
    <header><h2>Off-campus jobs</h2>
      <p>{report?"Start with your interview role or explore another field.":"Search selected employer career pages. No résumé needed."}</p>
@@ -47,10 +51,14 @@ export default function Jobs({report}){
        <aside>
          <h3>What to study</h3>
          <p>Mentions across {results.length} matching listings. Select a topic to see the evidence.</p>
-         {topics.map(([name,n])=><button key={name} aria-pressed={topic===name} onClick={()=>{setTopic(name===topic?"":name);setLimit(10)}}>
+         {profile && <label><input type="checkbox" checked={compare} onChange={e=>{setCompare(e.target.checked);setTopic("");setAll(false)}}/> Only topics absent from my profile text</label>}
+         {compare && <p>Exact wording only. You may have used another name for the same skill.</p>}
+         {priority.slice(0,all?priority.length:8).map(([name,n])=><button key={name} aria-pressed={topic===name} onClick={()=>{setTopic(name===topic?"":name);setLimit(10)}}>
            <span>{name}</span><strong>{n}</strong>
            <i style={{width:(100*n/results.length)+"%"}}/>
          </button>)}
+         {priority.length>8 && <button onClick={()=>{setAll(!all);setTopic("")}}>{all?"Show fewer topics":"See all "+priority.length+" topics"}</button>}
+         {!priority.length && topics.length>0 && <p>All tracked terms appear in your profile.</p>}
          {!topics.length&&<p>Too little evidence for a topic ranking. Try a broader role.</p>}
          {topics.length>0&&<p>Counts use a curated keyword list. A mention may be optional.</p>}
        </aside>
