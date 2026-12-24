@@ -92,7 +92,8 @@ async function get(){
 module.exports=async(req,res)=>{
  const {count,total,checked,jobs}=await get()
  if(req.path.endsWith("refresh")){
-   if(req.get("User-Agent")==="vercel-cron/1.0")await require("./career").digest(jobs,cache.day)
+   if(process.env.CRON_SECRET && req.get("Authorization")==="Bearer "+process.env.CRON_SECRET)
+     await require("./career").digest(jobs,cache.day)
    return res.json({count,total,checked,openings:jobs.length,unavailable:cache.unavailable})
  }
  if(!count)return res.status(503).json({message:"Job boards are unavailable right now."})

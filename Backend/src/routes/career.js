@@ -3,7 +3,7 @@ const {randomInt,randomUUID}=require("node:crypto")
 const User=require("../models/user.model")
 const profiles=()=>db.collection("career_profiles")
 const rows=()=>db.collection("career_applications")
-const configured=()=>Boolean(process.env.RESEND_API_KEY && process.env.ALERT_FROM)
+const configured=()=>Boolean(process.env.RESEND_API_KEY && process.env.ALERT_FROM && process.env.CRON_SECRET)
 const stages=["Saved","Applied","Interview","Offer","Closed"]
 const text=(s,n=120)=>typeof s==="string"?s.trim().slice(0,n):""
 async function mail(owner,subject,body,key){
@@ -61,12 +61,12 @@ async function digest(jobs,day){
  if(!configured())return
  const {alerts}=await import("./market.mjs")
  for await(const p of profiles().find({email:true,watch:{$exists:true},delivered:{$ne:day}})){
-   const matches=alerts(jobs,p.watch)
+   const matches=alerts(jobs,{...p.watch,since:Math.max(p.watch.since,p.mailedThrough||0)})
    if(!matches.length)continue
    const url=new URL("/?jobs=1",process.env.CLIENT_URL.split(",")[0]).href
    const body=matches.slice(0,10).map(j=>j.company+" — "+j.title+"\n"+j.url).join("\n\n")+"\n\nManage or disable alerts: "+url
    if(await mail(p._id,"GetTheJob: new openings",body,"jobs-"+day+"-"+p._id).catch(()=>false))
-     await profiles().updateOne({_id:p._id},{$set:{delivered:day}})
+     await profiles().updateOne({_id:p._id},{$set:{delivered:day,mailedThrough:Date.now()}})
  }
 }
 module.exports={handle,digest}
