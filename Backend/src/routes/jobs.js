@@ -1,5 +1,10 @@
 const mongoose = require("mongoose")
 const boards = {
+  "s:Wabtec":"Wabtec","s:VizExperts":"VizExperts","s:phonepelimited":"PhonePe",
+  "s:Konecranes":"Konecranes","s:AristaNetworks":"Arista Networks","s:ramboll3":"Ramboll",
+  "s:Connectionphase":"Connectionphase","s:WNSGlobalServices144":"WNS","s:DemandMatrix":"DemandMatrix",
+  "enterpret":"Enterpret","cloudsek":"CloudSEK","a:composio":"Composio",
+  "a:airbound":"Airbound","l:weekdayworks":"Weekday",
   "s:BoschGroup":"Bosch","s:Visa":"Visa","s:WNSGlobalServices":"WNS","s:AccorHotel":"Accor",
   "s:Eurofins":"Eurofins","s:NielsenIQ":"NIQ","s:PublicisGroupe":"Publicis Groupe",
   "s:Freshworks":"Freshworks","s:ServiceNow":"ServiceNow","s:WesternDigital":"Western Digital",
@@ -70,8 +75,9 @@ const topics = [
  ["Salesforce",/salesforce/],["Financial modeling",/financial model/],["SEO",/\bseo\b/]
 ]
 function normalize(j,key){
+ const level=key.startsWith("l:")?j.categories?.commitment:j.employmentType
  if(key.startsWith("l:")){
-   j={title:j.text,absolute_url:j.hostedUrl,location:{name:j.categories?.location},
+   j={title:j.text,absolute_url:j.hostedUrl,location:{name:[...new Set([j.categories?.location,...(j.categories?.allLocations||[]),j.workplaceType==='remote'?'Remote':''].filter(Boolean))].join(', ')},
      content:[j.descriptionPlain,...(j.lists||[]).map(x=>x.content)].join(" ")}
  }
  const ash=key.startsWith("a:")
@@ -81,7 +87,11 @@ function normalize(j,key){
  const location=ash?[j.location,...(j.secondaryLocations||[]).map(x=>x.location),j.isRemote?"Remote":""].filter(Boolean).join(" · "):j.location?.name
  const date=ash?j.publishedAt:j.updated_at
  return {title:j.title,company:boards[key],location:location||"Location unspecified",url:link.href,
- date:Date.parse(date)||0,published:ash,skills:topics.filter(([,regex])=>regex.test(text)).map(([k])=>k)}
+ date:Date.parse(date)||0,published:ash,
+ early:/\b(?:internship|intern|apprenticeship)\b/i.test(level||"")||
+   (/\b(?:freshers? (?:can apply|welcome)|no (?:prior |previous |work )*experience (?:is )?(?:required|necessary)|0\s*(?:-|\u2013|to)\s*[12] years? (?:of )?(?:work |relevant |professional )*experience)\b/.test(text)
+    && !/\b(?:[3-9]|\d{2})\+? years? (?:of )?(?:work |relevant |professional )*experience\b/.test(text)),
+ skills:topics.filter(([,regex])=>regex.test(text)).map(([k])=>k)}
 }
 async function indiaBoard(key){
  const slug=key.slice(2),jobs=[]
@@ -109,7 +119,7 @@ async function refresh(){
  const old=await store.find({},{projection:{day:1,attempt:1,version:1}}).toArray()
  const queue=Object.keys(boards).filter(key=>{
    const prev=old.find(o=>o._id===key)
-   return prev?.version!==2 || (prev?.day!==day && now-prev.attempt>1800000)
+   return prev?.version!==3 || (prev?.day!==day && now-prev.attempt>1800000)
  })
  async function worker(){
    while(queue.length){
@@ -131,9 +141,9 @@ async function refresh(){
        const prior=await store.findOne({_id:key})
        const seen=new Map((prior?.jobs||[]).map(j=>[j.url,j.firstSeen||prior.checked]))
        for(const job of jobs)job.firstSeen=seen.get(job.url)||now
-       await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now,version:2}},{upsert:true})
+       await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now,version:3}},{upsert:true})
      }catch{
-       await store.updateOne({_id:key},{$set:{attempt:now,version:2}},{upsert:true})
+       await store.updateOne({_id:key},{$set:{attempt:now,version:3}},{upsert:true})
      }
    }
  }
