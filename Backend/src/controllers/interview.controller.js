@@ -24,8 +24,17 @@ async function generateInterviewReportController(req, res) {
             await parser.destroy();
         }
     }
+    const stream = req.body.progress === "1";
+    const send = data => res.write(JSON.stringify(data) + "\n");
+    if (stream) {
+        res.set("Content-Type", "application/x-ndjson; charset=utf-8");
+        res.set("Cache-Control", "no-store, no-transform");
+        send({stage:"read"});
+    }
+    try {
     const interviewReportByAi =
         await generateInterviewReport({
+            preview: stream ? preview => send({preview}) : null,
             resume,
             selfDescription,
             jobDescription
@@ -40,11 +49,20 @@ async function generateInterviewReportController(req, res) {
             ...interviewReportByAi
         });
 
+    if (stream) {
+        send({interviewReport});
+        return res.end();
+    }
     return res.status(201).json({
         message: "Interview report generated successfully!",
         interviewReport
     });
-
+    } catch (error) {
+        if (!stream) throw error;
+        console.error("Interview generation", error.name, error.status);
+        send({error: error.status === 429 ? "AI quota reached. Try again later." : "Could not finish the report. Please retry."});
+        res.end();
+    }
 }
 
 /**
