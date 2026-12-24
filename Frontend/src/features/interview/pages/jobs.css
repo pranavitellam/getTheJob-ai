@@ -25,3 +25,48 @@
 .interview-nav .nav-content{flex-wrap:wrap}
 @media(max-width:880px){.jobs .market{grid-template-columns:1fr;gap:24px}.jobs aside{grid-column:1}.jobs aside button{padding-top:6px}.interview-nav{flex-wrap:wrap}.mast{gap:10px;font-size:13px}}
 @media(max-width:680px){.interview-nav .nav-content{display:grid;grid-template-columns:1fr 1fr}.mast{height:auto;min-height:66px;flex-wrap:wrap}.jobs .filters{gap:12px}}
+/* Profile panel */
+.jobs .profile-panel{border:1px solid #cdd1c8;border-top:4px solid #0c493b;background:#fff;padding:18px 20px;margin:0 0 26px}
+.jobs .profile-panel__head{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.jobs .profile-panel__head h3{margin:0}
+.jobs .profile-panel__head p{margin:0;flex:1}
+.jobs .profile-panel label{font-size:14px;font-weight:bold;color:#232d27}
+.jobs .profile-panel select,.jobs .profile-panel input:not([type]),.jobs .profile-panel input[list],.jobs .profile-panel textarea{display:block;margin-top:6px;padding:8px;border:1px solid #a5afa6;border-radius:2px;background:#fff;font:15px Arial;width:100%}
+.jobs .profile-panel textarea{resize:vertical}
+.jobs .profile-panel__head label select{width:auto}
+.jobs .profile-panel__sources{margin-top:10px}
+.jobs .profile-panel__actions{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:10px 0}
+.jobs .profile-panel__paste{display:block;margin:12px 0 8px}
+.jobs .profile-panel button{border:1px solid #0c493b;color:#0c493b;background:#fff;padding:8px 14px;border-radius:2px;cursor:pointer;font-size:14px;margin-right:8px}
+.jobs .profile-panel button:disabled{opacity:.5;cursor:default}
+.jobs .profile-panel__label{margin-top:14px}
+.jobs .profile-panel__add{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.jobs .profile-panel__add label{flex:1;min-width:220px}
+.jobs .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0 14px}
+.jobs .chips li{background:#eef3ee;border:1px solid #cdd8cf;border-radius:14px;padding:3px 4px 3px 12px;font-size:14px;display:flex;align-items:center;gap:2px;cursor:help}
+.jobs .chips li button{border:0;background:none;padding:0 6px;margin:0;font-size:16px;line-height:1;color:#515e55}
+/* Match details on each opening */
+.jobs .fit{font-weight:bold;display:inline-block;padding:2px 8px;border-radius:2px;font-size:13px}
+.jobs .fit--strong{background:#daebdf;color:#0c493b}
+.jobs .fit--good{background:#eef1e2;color:#4a5a1c}
+.jobs .fit--stretch{background:#f3eee6;color:#6b5634}
+.jobs .missing{color:#7a3b1d}
+.jobs .bands{font-size:14px;margin:10px 0 0}
+.jobs details{margin:6px 0;font-size:14px}
+.jobs details summary{cursor:pointer;color:#0c493b}
+.jobs .why{margin:6px 0 4px 18px;color:#515e55;font-size:14px}
+.jobs .why li{margin:3px 0}
+/* Simulator */
+.jobs .simulator{margin-bottom:30px;padding-bottom:16px;border-bottom:1px solid #cdd1c8}
+.jobs .simulator h4{font-size:16px;margin:18px 0 6px}
+.jobs .simulator table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.jobs .simulator th,.jobs .simulator td{text-align:left;padding:6px 4px;border-bottom:1px solid #e2e5df}
+.jobs .simulator td:last-child,.jobs .simulator th:last-child{text-align:right;white-space:nowrap}
+.jobs .simulator__skills{list-style:none;padding:0;margin:0}
+.jobs .simulator__skills li{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:3px 0}
+.jobs .simulator__skills .hours input{width:56px;padding:3px;border:1px solid #a5afa6;font-size:13px}
+.jobs .simulator__budget{font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.jobs .simulator__budget input{width:80px;padding:5px;border:1px solid #a5afa6}
+.jobs .simulator__result{color:#232d27}
+.jobs aside .simulator button{display:inline;width:auto}
+.jobs .simulator__hint{background:#f3eee6;padding:6px 8px;color:#6b5634}
