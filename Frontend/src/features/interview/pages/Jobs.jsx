@@ -3,12 +3,14 @@ import api from "../../../api"
 import {search,focus,alerts} from "./market.mjs"
 import {rank,extract} from "./intelligence"
 import {Simulator,Github,Tracker,Alerts} from "./Career"
+import Insights from "./Insights"
 import "./jobs.css"
 
 export default function Jobs({report}){
  const [career,setCareer]=useState({items:[],watch:null})
  const [notice,setNotice]=useState("")
  const [mode,setMode]=useState("Matches")
+ const [uploaded,setUploaded]=useState(null)
  const [edit,setEdit]=useState(null)
  const [added,setAdded]=useState([])
  const [target,setTarget]=useState(75)
@@ -54,7 +56,7 @@ export default function Jobs({report}){
  const topics=useMemo(()=>focus(results),[results])
  const profile=[report?.resume,report?.selfDescription].filter(Boolean).join(" ").toLowerCase()
  const names=useMemo(()=>focus(feed?.jobs||[]).map(([name])=>name),[feed])
- const known=useMemo(()=>edit??extract(profile,names),[edit,profile,names])
+ const known=useMemo(()=>edit??uploaded??extract(profile,names),[edit,uploaded,profile,names])
  const priority=topics.filter(([name])=>!compare||!known.includes(name))
  const choices=topics.map(([name])=>name).filter(name=>!known.includes(name))
  const ranked=useMemo(()=>rank(results,known,added),[results,known,added])
@@ -78,7 +80,7 @@ export default function Jobs({report}){
    </div>
    <p>Separate multiple locations with commas. Leave blank to search everywhere.</p>
    {filters.early && <p>Based on title, employer career level or experience listed in the description. Associate roles may require experience. Check graduation dates and experience requirements with the employer.</p>}
-   <nav className="toolnav" aria-label="Career tools">{["Matches","My skills","Simulator","Applications","Alerts","GitHub"].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);setNotice("");setTopic("");setLimit(25)}}>{m}{m==="Applications"?" ("+career.items.length+")":m==="Alerts"&&newJobs.length?" ("+newJobs.length+")":""}</button>)}</nav>
+   <nav className="toolnav" aria-label="Career tools">{["Matches","Career insights","My skills","Simulator","Applications","Alerts","GitHub"].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);setNotice("");setTopic("");setLimit(25)}}>{m}{m==="Applications"?" ("+career.items.length+")":m==="Alerts"&&newJobs.length?" ("+newJobs.length+")":""}</button>)}</nav>
    {notice&&<p role="status" className="message">{notice}</p>}
    {due.length>0&&<p>Follow up with {due.map(i=>i.company).join(", ")}. <button onClick={()=>setMode("Applications")}>Review applications</button></p>}
    {mode==="Applications"&&<Tracker career={career} save={save}/>}
@@ -91,6 +93,7 @@ export default function Jobs({report}){
    {!feed&&!error&&<p role="status">Checking employer listings…</p>}
    {feed&&<>
      <p className="source">{feed.count} of {feed.total} employer boards checked · {new Date(feed.checked).toLocaleString()} · {feed.jobs.length.toLocaleString()} indexed listings · {feed.refreshing?"Checking more employers…":"Daily refresh"}</p>
+     {mode==="Career insights"&&<Insights results={results} names={names} known={known} uploaded={uploaded} apply={skills=>{reset();setEdit(null);setUploaded(skills)}} clear={()=>{reset();setEdit(null);setUploaded(null)}} review={()=>setMode("My skills")} show={skill=>{reset();setTopic(skill);setMode("Matches")}}/>}
      {mode==="Alerts"&&<Alerts career={career} save={save} feed={feed} filters={filters} known={known}/>}
      {mode==="My skills"&&<div className="career"><h3>My skills</h3><p>Review detected skills or enter your own. Changes affect this session. Only select skills you can demonstrate.</p>
       <div className="choices">{names.map(name=><label key={name}><input type="checkbox" checked={known.includes(name)} onChange={()=>{reset();setEdit(known.includes(name)?known.filter(k=>k!==name):[...known,name])}}/>{name}</label>)}</div>
@@ -100,7 +103,7 @@ export default function Jobs({report}){
        <label><input type="checkbox" checked={onlyGain} onChange={e=>setOnlyGain(e.target.checked)}/> Show only openings that cross the target</label>
      </>}
      {(simulation||mode==="Matches")&&<>
-     <p>{known.length?known.length+" skills selected. Coverage counts matching topics out of all tracked mentions in each listing.":"Open My skills to personalize your ranking."} Optional skills may count. Check employer requirements.</p>
+     <p>{known.length?known.length+" skills selected. Coverage counts matching topics out of all tracked mentions in each listing.":"Upload a resume in Career insights or select skills in My skills."} Optional skills may count. Check employer requirements.</p>
      <div className="market">
        <aside>
          <h3>What to study</h3>

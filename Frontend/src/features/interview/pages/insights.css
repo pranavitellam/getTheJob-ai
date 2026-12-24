@@ -1,0 +1,16 @@
+.insights .profileBar,.insights .insightGrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:6%;align-items:start}
+.insights .profileBar{padding:22px;background:#edf3ed;margin-bottom:16px}
+.insights .pdfPick{position:relative;display:inline-block;padding:11px 14px;background:#0c493b;color:white;cursor:pointer;overflow:hidden}
+.insights .pdfPick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.insights .pdfPick:focus-within{outline:3px solid #b27512}
+.insights .profileBar button,.insights details a{display:block;text-decoration:underline;margin:10px 0;overflow-wrap:anywhere}
+.insights .insightGrid>div{border-top:3px solid #0c493b;margin-top:22px;padding-top:14px}
+.insights details{border-bottom:1px solid #cdd1c8;padding:14px 0;margin-bottom:6px}
+.insights summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.insights summary strong{float:right;color:#0c493b}
+.insights summary small{display:block;font-weight:400}
+.insights .demand{position:relative;display:flex;justify-content:space-between;width:100%;padding:12px 0 8px;border-bottom:1px solid #cdd1c8;font-variant-numeric:tabular-nums}
+.insights .demand i{position:absolute;bottom:0;height:4px;background:#17624c;left:0}
+.insights .gain{border-left:3px solid #17624c;padding:10px;background:#edf3ed}
+.insights [role=alert]{color:#962d14}
+@media(max-width:760px){.insights .profileBar,.insights .insightGrid{grid-template-columns:1fr;gap:8px}}
