@@ -70,3 +70,7 @@
 .jobs .simulator__result{color:#232d27}
 .jobs aside .simulator button{display:inline;width:auto}
 .jobs .simulator__hint{background:#f3eee6;padding:6px 8px;color:#6b5634}
+.jobs .job-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.jobs .save-job{border:1px solid #0c493b;color:#0c493b;background:#fff;padding:6px 12px;border-radius:2px;font-size:13px;cursor:pointer;text-decoration:none}
+.jobs .save-job:hover{background:#eef3ee}
+.jobs .save-job--done{border-color:#cdd8cf;background:#eef3ee;text-transform:none}
