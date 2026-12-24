@@ -1,5 +1,28 @@
 const mongoose = require("mongoose")
 const boards = {
+  "s:BoschGroup":"Bosch","s:Visa":"Visa","s:WNSGlobalServices":"WNS","s:AccorHotel":"Accor",
+  "s:Eurofins":"Eurofins","s:NielsenIQ":"NIQ","s:PublicisGroupe":"Publicis Groupe",
+  "s:Freshworks":"Freshworks","s:ServiceNow":"ServiceNow","s:WesternDigital":"Western Digital",
+  "s:Experian":"Experian","s:DrReddysLaboratoriesLimited":"Dr Reddy’s","s:IKEA":"IKEA",
+  "s:Capgemini":"Capgemini","s:SyngentaGroup":"Syngenta","s:ASSYSTEM":"Assystem",
+  "s:PaloAltoNetworks2":"Palo Alto Networks","s:RenesasElectronics":"Renesas","s:Ubisoft2":"Ubisoft",
+  "s:ASSAABLOY":"ASSA ABLOY","s:TechnicolorGroup":"Technicolor","s:AveryDennison":"Avery Dennison",
+  "s:SopraSteria1":"Sopra Steria","s:HitachiSolutions":"Hitachi Solutions","s:ElectronicArts":"EA",
+  "l:dreamsports":"Dream Sports","l:upstox":"Upstox","l:geeksforgeeks":"GeeksforGeeks",
+  "l:delhivery":"Delhivery","l:olx":"OLX","l:sentinelone":"SentinelOne","l:agoda":"Agoda",
+  "l:uniphore":"Uniphore","l:jumpcloud":"JumpCloud","l:highlevel":"HighLevel",
+  "l:hashicorp":"HashiCorp","l:veeva":"Veeva","l:atlan":"Atlan","l:tekion":"Tekion",
+  "l:fampay":"Fam","l:quizizz":"Quizizz","l:BrowserStack":"BrowserStack","l:sprinto":"Sprinto",
+  "a:postman":"Postman","a:browserstack":"BrowserStack","a:razorpay":"Razorpay","a:rippling":"Rippling",
+  "a:whatfix":"Whatfix","a:notion":"Notion","a:zapier":"Zapier","a:openai":"OpenAI",
+  "freshworks":"Freshworks","thoughtworks":"Thoughtworks","asapp":"ASAPP","tekion":"Tekion",
+  "phonepeindia":"PhonePe","swiggy":"Swiggy","whatfix":"Whatfix","druva":"Druva",
+  "coursera":"Coursera","udemy":"Udemy","duolingo":"Duolingo","khanacademy":"Khan Academy",
+  "vimeo":"Vimeo","figma":"Figma","doordashusa":"DoorDash",
+  "oscar":"Oscar Health","headway":"Headway","springhealth66":"Spring Health","cityblockhealth":"Cityblock Health",
+  "affirm":"Affirm","brex":"Brex","revolut":"Revolut","sofi":"SoFi","robinhood":"Robinhood",
+  "zeta":"Zeta","datadog":"Datadog","newrelic":"New Relic","confluent":"Confluent",
+  "airbnb":"Airbnb","reddit":"Reddit","redis":"Redis","cockroachlabs":"Cockroach Labs",
   "l:Wayground":"Wayground", "l:paytm":"Paytm", "l:meesho":"Meesho", "l:zoox":"Zoox",
   "l:swiggy":"Swiggy", "l:porter":"Porter", "l:atlassian":"Atlassian", "l:jar":"Jar", "l:cred":"CRED",
   "l:appen":"Appen", "l:nium":"Nium", "l:matchgroup":"Match Group",
@@ -60,6 +83,25 @@ function normalize(j,key){
  return {title:j.title,company:boards[key],location:location||"Location unspecified",url:link.href,
  date:Date.parse(date)||0,published:ash,skills:topics.filter(([,regex])=>regex.test(text)).map(([k])=>k)}
 }
+async function indiaBoard(key){
+ const slug=key.slice(2),jobs=[]
+ for(let offset=0;offset<1000;){
+   const res=await fetch("https://api.smartrecruiters.com/v1/companies/"+slug+"/postings?country=in&limit=100&offset="+offset,{signal:AbortSignal.timeout(9000)})
+   if(!res.ok){if(jobs.length)break;throw Error("feed unavailable")}
+   const {content,totalFound}=await res.json()
+   if(!content?.length)break
+   for(const row of content){
+     const loc=row.location||{}
+     if(!row.id||!row.name||loc.country?.toLowerCase()!=="in")continue
+     const job=normalize({title:row.name,absolute_url:"https://jobs.smartrecruiters.com/"+slug+"/"+encodeURIComponent(row.id),
+       updated_at:row.releasedDate,location:{name:[loc.city,loc.region,"India",loc.remote?"Remote":""].filter(Boolean).join(", ")}},key)
+     jobs.push({...job,published:true,titleOnly:true,early:/entry|intern|graduate/i.test(row.experienceLevel?.name||"")})
+   }
+   offset+=content.length
+   if(offset>=totalFound)break
+ }
+ return jobs
+}
 let running,cache
 async function refresh(){
  const store=mongoose.connection.collection("public_job_boards")
@@ -76,12 +118,16 @@ async function refresh(){
        key.startsWith("a:")?"https://api.ashbyhq.com/posting-api/job-board/"+key.slice(2):
        "https://boards-api.greenhouse.io/v1/boards/"+key+"/jobs?content=true"
      try{
-       const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:"error"})
+       let jobs
+       if(key.startsWith("s:"))jobs=await indiaBoard(key)
+       else {
+       const res=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:"error"})
        if(!res.ok)throw Error("board unavailable")
        const payload=await res.json()
        const data=Array.isArray(payload)?{jobs:payload}:payload
        if(!Array.isArray(data.jobs))throw Error("invalid feed")
-       const jobs=data.jobs.flatMap(j=>{try{return normalize(j,key)||[]}catch{return []}})
+       jobs=data.jobs.flatMap(j=>{try{return normalize(j,key)||[]}catch{return []}})
+       }
        const prior=await store.findOne({_id:key})
        const seen=new Map((prior?.jobs||[]).map(j=>[j.url,j.firstSeen||prior.checked]))
        for(const job of jobs)job.firstSeen=seen.get(job.url)||now
@@ -91,27 +137,36 @@ async function refresh(){
      }
    }
  }
- await Promise.all(Array.from({length:4},worker))
- const rows=await store.find({day}).toArray()
+ await Promise.all(Array.from({length:3},worker))
+ return snapshot(day,now)
+}
+async function snapshot(day,now){
+ const rows=await mongoose.connection.collection("public_job_boards").find({day}).toArray()
  const unique=new Map()
- for(const r of rows)for(const job of r.jobs)unique.set(job.url,job)
+ for(const r of rows)for(const job of r.jobs)unique.set(job.url.split("#")[0],job)
  cache={day,count:rows.length,total:Object.keys(boards).length,checked:Math.min(...rows.map(r=>r.checked)),jobs:[...unique.values()],until:now+1800000,
    unavailable:Object.keys(boards).filter(k=>!rows.some(r=>r._id===k))}
  return cache
 }
-async function get(){
- if(cache?.until>Date.now()&&cache.day===new Date().toISOString().slice(0,10))return cache
+async function get(wait=false){
+ const day=new Date().toISOString().slice(0,10)
+ if(cache?.until>Date.now()&&cache.day===day&&!running)return cache
+ if(!cache||cache.day!==day)await snapshot(day,Date.now()-1800000)
  if(!running)running=refresh().finally(()=>{running=null})
+ if(!wait&&cache.jobs.length){
+   running.catch(err=>console.error("Refresh",err.name))
+   return {...cache,refreshing:true}
+ }
  return running
 }
 module.exports=async(req,res)=>{
- const {count,total,checked,jobs}=await get()
+ const {count,total,checked,jobs,refreshing}=await get(req.path.endsWith("refresh"))
  if(req.path.endsWith("refresh")){
    if(process.env.CRON_SECRET && req.get("Authorization")==="Bearer "+process.env.CRON_SECRET)
      await require("./career").digest(jobs,cache.day)
    return res.json({count,total,checked,openings:jobs.length,unavailable:cache.unavailable})
  }
  if(!count)return res.status(503).json({message:"Job boards are unavailable right now."})
- res.json({count,total,checked,jobs})
+ res.json({count,total,checked,jobs,refreshing})
 }
 module.exports.get=get
