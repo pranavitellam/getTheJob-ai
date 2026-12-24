@@ -1,118 +1,131 @@
-* {box-sizing:border-box;margin:0;padding:0}
-$ink:#191c36;
-$muted:#59627b;
-$accent:#5445ce;
-$line:#dfe3ef;
-body {background:#f5f6fb;color:$ink;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-button,input,textarea {font:inherit;color:inherit}
-button,[role=button],[role=link]{cursor:pointer}
-button {border:0;background:none}
-a,#root a{color:$accent;text-decoration:none;font-weight:600}
-:focus-visible{outline:3px solid #867aed;outline-offset:3px}
-h1,h2,h3{line-height:1.2;letter-spacing:-.035em}
-h2{font-size:1.35rem}
-.home-page,.interview-page{width:min(1120px,92%);margin:auto;padding-bottom:64px;overflow-wrap:anywhere}
-.mast,.interview-nav,.nav-content,.content-header,.panel__header,.interview-card__footer,.roadmap-day__header,.hero,.brand,.button,.generate-btn,.interview-nav__item{display:flex;align-items:center;gap:12px}
-.mast,.interview-nav,.hero,.interview-card__footer{justify-content:space-between}
-.mast{height:80px;font-size:14px}
-#root .brand,.form-container:before{color:$ink;font-size:22px;letter-spacing:-1px;font-weight:800}
-.brand:before,.form-container:before{content:"";display:block}
-.brand:before{width:33px;height:33px;border-radius:10px;background:linear-gradient(white,white) 7px 17px/4px 9px no-repeat,linear-gradient(white,white) 14px 12px/4px 14px no-repeat,linear-gradient(#acffda,#acffda) 21px 7px/4px 19px no-repeat,$accent}
-.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#151638,#343079 65%,#594bd8);border-radius:24px;color:white;padding:32px 5%}
-.hero:before{content:"";position:absolute;inset:-130% -24% -160% 31%;z-index:-1;transform:rotate(-24deg);background:repeating-radial-gradient(ellipse closest-side,transparent 0 12px,#d8dfff28 13px,transparent 14px)}
-.hero small,.skill-tag small,.q-card__tag{font-size:11px;text-transform:uppercase;letter-spacing:1.35px;font-weight:700}
-.hero small{color:#a2f4d6}
-.hero h1,.page-header h1{font-size:clamp(28px,3.4vw,46px);margin:8px 0 12px}
-.hero p{color:#e0dfff;font-size:15px}
-.score{width:144px;aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(#9bf4ce var(--arc),#ffffff30 0);display:grid;place-content:center;text-align:center;position:relative;isolation:isolate}
-.score:before{content:"";position:absolute;inset:8px;background:#272555;border-radius:50%;z-index:-1}
-.score strong{font-size:34px;line-height:1.2;letter-spacing:-1px}
-.score span{font-size:13px;color:#dcdcfb}
-.interview-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}
-.interview-nav{grid-column:1/-1;border-bottom:1px solid $line;padding:14px 0}
-.interview-nav__label,.interview-divider,.panel-divider{display:none}
-.interview-nav__item,.button,.generate-btn{font-size:14px;font-weight:650;padding:12px 16px;border-radius:11px;justify-content:center;gap:8px;color:$muted}
-.interview-nav__icon,.panel__icon,.dropzone__icon,.q-card__chevron{display:grid;place-items:center}
-.interview-nav__item:hover,.interview-nav__item--active,.q-card__index,.roadmap-day__badge,.badge{background:#e8e6ff;color:#4939bd}
-.button,.generate-btn,.form-container button{background:$accent;color:white;box-shadow:0 4px 10px #3930ac20}
-.button:hover,.generate-btn:hover,.form-container button:hover{background:#4335af}
-#root .interview-content{display:block;min-height:0}
-.content-header{margin:0 0 18px}
-.content-header__count,.footer-info,.report-meta,.char-counter,.dropzone__subtitle,.page-header p,.info-box,.or-divider{color:$muted;font-size:14px}
-.q-list,.roadmap-list,.panel,.skill-gaps__list,.self-description,.upload-section{display:flex;flex-direction:column;gap:14px}
-.q-card,.roadmap-day,.interview-sidebar,.report-item,.interview-card,.form-container,main.home-page section{background:white;border:1px solid $line;border-radius:18px;box-shadow:0 5px 18px #26265106}
-.q-card:has([aria-expanded=true]){border-color:#c6c1ff;box-shadow:0 6px 22px #4534b50a}
-.q-card__header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;text-align:left;font-size:17px;line-height:1.45;font-weight:650;padding:22px}
-.q-card__header:hover{color:$accent}
-.q-card__index,.roadmap-day__badge,.badge{border-radius:8px;padding:6px 9px;font-size:13px;font-weight:700;white-space:nowrap}
-.q-card__chevron--open{transform:rotate(180deg)}
-.q-card__body{padding:0 24px 24px 72px;color:#424960;line-height:1.7}
-.q-card__tag{color:$accent;display:block;margin-bottom:4px}
-.q-card__section + .q-card__section{margin-top:16px;padding-top:16px;border-top:1px solid $line}
-.interview-sidebar,.roadmap-day,.report-item{padding:22px}
-.skill-gaps__label{font-size:19px;font-weight:700;margin-bottom:16px}
-.skill-tag{font-size:15px;font-weight:600}
-.skill-tag+.skill-tag{padding-top:14px;border-top:1px solid $line}
-.skill-tag small{display:block;color:#845100;letter-spacing:1px;margin-bottom:3px}
-.skill-tag--high small,[role=alert]{color:#b02c49}
-.skill-tag--low small,.report-item .match-score{color:#087154}
-.roadmap-day__tasks{padding-left:20px;margin-top:14px;color:$muted}
-.roadmap-day li{margin:8px 0}
-.page-header{text-align:center;margin:22px auto 30px}
-.page-header p{font-size:16px;max-width:560px;margin:auto}
-.highlight{color:$accent}
-.interview-card__body,.reports-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.panel{padding:30px;min-width:0}
-.panel--right{border-left:1px solid $line}
-.panel__icon,.dropzone__icon,.info-box__icon,.upload-section button{color:$accent}
-.panel__header h2{font-size:19px}
-.badge{font-size:11px;padding:3px 7px;margin-left:auto}
-.panel__textarea,#root .input-group input{width:100%;border:1px solid #ced4e6;border-radius:12px;padding:14px;background:#fafbff;resize:vertical;flex:1;min-height:120px}
-.panel--left textarea{min-height:280px}
-.panel__textarea:focus,#root .input-group input:focus,.dropzone:hover{outline:2px solid #afa7ff}
-.char-counter{text-align:right}
-.section-label{font-weight:600;font-size:14px}
-.dropzone{text-align:center;background:#f6f5ff;border:1.5px dashed #a79df2;border-radius:14px;padding:20px}
-.dropzone__title{font-weight:650;margin:5px 0}
-.or-divider{text-align:center;font-size:12px}
-.info-box{display:flex;gap:8px}
-.interview-card__footer{padding:20px 30px;border-top:1px solid $line}
-.recent-reports{margin-top:36px}
-.reports-list{gap:16px;margin-top:20px;list-style:none}
-.report-item:hover{border-color:#9386ed}
-.report-meta{margin:8px 0}
-#root main.home-page{width:min(680px,94%);flex-direction:column}
-progress{accent-color:$accent}
-#root .form-container{min-width:0;width:min(420px,92%);padding:34px}
-.form-container:before{content:"GetTheJob";color:$accent;font-size:18px}
-#root .input-group input{min-height:0}
-.form-container button{padding:13px;border-radius:12px;font-weight:650}
-.loading-screen h1,#root>main>h1{font-size:21px;color:$accent;text-align:center}
-@media(max-width:930px){
-.interview-layout,.interview-card__body{grid-template-columns:minmax(0,1fr)}
-.interview-nav{align-items:stretch;flex-direction:column-reverse}
-.nav-content{justify-content:space-between;gap:4px}
-.interview-nav__item{flex:1;padding:10px 4px;font-size:13px}
-.panel--right{border:0;border-top:1px solid $line}
-.panel--left textarea{min-height:170px}
+$ink: #202722;
+$green: #0c493b;
+$muted: #57615a;
+$rule: #cdd1c8;
+$paper: #fbfaf6;
+$serif: Georgia, "Times New Roman", serif;
+
+* { margin:0; padding:0; box-sizing:border-box }
+body { background:$paper; color:$ink; font:16px/1.55 Arial,Helvetica,sans-serif }
+button,textarea,input { font:inherit; color:inherit }
+button,[role=button],[role=link] { cursor:pointer }
+button { background:none; border:0 }
+a,#root a { color:$green; text-underline-offset:4px }
+:focus-visible { outline:2px solid #057359; outline-offset:4px }
+h1,h2,h3 { font-family:$serif; line-height:1.1; font-weight:400; letter-spacing:-.035em }
+h1 { font-size:clamp(36px,4.6vw,64px); text-wrap:balance }
+h2 { font-size:29px }
+.home-page,.interview-page { width:min(90%,1160px); margin:auto; padding-bottom:72px; overflow-wrap:anywhere }
+.mast,.hero,.interview-nav,.nav-content,.content-header,.panel__header,.interview-card__footer,.roadmap-day__header,.report-item {
+  display:flex; align-items:center; gap:16px
 }
-@media(max-width:600px){
-.mast{height:65px}
-.hero{padding:22px 16px;gap:8px;border-radius:16px}
-.hero h1{font-size:23px}
-.hero p,.score span{font-size:11px}
-.score{width:90px}
-.score:before{inset:5px}
-.score strong{font-size:23px}
-.interview-nav__icon{display:none}
-.interview-nav__item{font-size:12px;line-height:1.3}
-.content-header{justify-content:space-between}
-.content-header h2{font-size:19px}
-.content-header__count{font-size:12px}
-.q-card__header{padding:16px;gap:9px;font-size:15px}
-.q-card__body{padding:0 16px 18px;font-size:15px}
-.panel,.interview-card__footer{padding:18px}
-.interview-card__footer{flex-direction:column}
-.reports-list{grid-template-columns:minmax(0,1fr)}
+.mast,.hero,.interview-nav,.interview-card__footer { justify-content:space-between }
+.mast { height:74px; font-size:14px; border-bottom:2px solid $green }
+.mast a { text-decoration:none }
+.mast a:hover,.report-item:hover h3 { text-decoration:underline }
+#root .brand,.form-container:before { font:italic bold 31px/1 $serif; color:$green; letter-spacing:-2px; text-decoration:none }
+.hero,.page-header { padding:44px 0 38px; border-bottom:1px solid $rule; color:$green }
+.hero small,.skill-tag small,.roadmap-day__badge,.badge,.page-header:before { font:600 11px/1.5 Arial,sans-serif; text-transform:uppercase; letter-spacing:1.5px }
+.hero h1 { margin:10px 0 14px }
+.hero p,.page-header p,.content-header__count,.report-meta,.char-counter,.footer-info,.info-box,.dropzone__subtitle,.or-divider { color:$muted; font-size:14px }
+.score { flex:none; padding:4px 0 4px 40px; border-left:1px solid $rule; display:grid; gap:6px; text-align:right }
+.score strong { font:normal 56px/1 $serif; letter-spacing:-3px }
+.score span { font-size:14px }
+.interview-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,26%); column-gap:6%; align-items:start }
+.interview-nav { grid-column:1/-1; border-bottom:1px solid $rule; margin-bottom:40px }
+.interview-nav__label,.interview-nav__icon,.interview-divider,.panel-divider,.panel__icon,.button svg,.generate-btn svg,.info-box__icon { display:none }
+.nav-content { gap:clamp(16px,3vw,44px) }
+.interview-nav__item { color:$muted; font-size:15px; padding:22px 0 19px; border-bottom:3px solid transparent }
+.interview-nav__item:hover,.interview-nav__item--active { color:$green; border-color:$green }
+.interview-nav__item--active { font-weight:bold }
+.primary-button,.generate-btn,.form-container button { background:$green; color:white; font-size:15px; padding:12px 22px; border-radius:3px }
+.primary-button:hover,.generate-btn:hover,.form-container button:hover { background:#063027 }
+.interview-nav .primary-button { background:transparent; border:1px solid $green; color:$green; padding:8px 16px; font-size:14px }
+.interview-nav .primary-button:hover { background:#e5ece4 }
+#root .interview-content { display:block; min-height:0 }
+.content-header { justify-content:space-between; padding-bottom:18px; border-bottom:1px solid $ink }
+.content-header__count { white-space:nowrap }
+.q-card,.roadmap-day,.report-item { border-bottom:1px solid $rule }
+.q-card__header { display:grid; grid-template-columns:32px 1fr 16px; gap:14px; align-items:start; width:100%; text-align:left; padding:24px 0 }
+.q-card__index { color:$green; font:italic 20px/1.3 $serif }
+.q-card__question { font-size:19px; font-weight:600; line-height:1.4; letter-spacing:-.35px }
+.q-card__header:hover { color:$green }
+.q-card__chevron { display:grid; padding-top:5px }
+.q-card__chevron--open { transform:rotate(180deg) }
+.q-card__body { padding:0 28px 28px 46px; color:#414943; line-height:1.65; max-width:76ch }
+.q-card__tag { display:block; font-size:14px; font-weight:bold; color:$green; margin-bottom:4px }
+.q-card__section + .q-card__section { margin-top:18px; border-left:2px solid #8da99b; padding-left:18px }
+.interview-sidebar { border-top:4px solid $green; padding-top:13px }
+.skill-gaps__label { font:28px/1.25 $serif; letter-spacing:-1px; margin-bottom:6px }
+.skill-tag { display:flex; flex-direction:column-reverse; gap:6px; padding:17px 0; border-bottom:1px solid $rule; line-height:1.4 }
+.skill-tag small { color:#79552c; font-size:10px; letter-spacing:1px }
+.skill-tag--high small,[role=alert] { color:#9e361c }
+.skill-tag--low small { color:$green }
+.roadmap-day { padding:24px 0 }
+.roadmap-day__badge { color:$green; white-space:nowrap }
+.roadmap-day__focus,.report-item h3 { font-size:23px }
+.roadmap-day__tasks { margin:12px 0 0 20px; color:#414943 }
+.roadmap-day li { margin-top:5px }
+.page-header:before { content:"Interview preparation"; display:block; margin-bottom:12px }
+.page-header p { font-size:17px; margin-top:14px; max-width:64ch }
+.interview-card__body { display:grid; grid-template-columns:1fr 1fr; gap:6%; padding:32px 0 }
+.panel,.upload-section,.self-description { display:flex; flex-direction:column; gap:12px; min-width:0 }
+.panel__header { margin-bottom:8px }
+.panel__header h2 { font-size:26px }
+.badge { margin-left:auto; color:$muted; font-size:10px }
+.badge--best { display:none }
+.panel__textarea,#root .input-group input { border:1px solid #a5afa6; background:#fff; padding:14px; border-radius:3px; width:100%; resize:vertical }
+.panel__textarea:focus,#root .input-group input:focus { outline:2px solid $green; outline-offset:1px }
+.panel--left textarea { flex:1; min-height:260px }
+.panel--right textarea { min-height:108px }
+.char-counter { text-align:right }
+.section-label { font-size:15px; font-weight:600 }
+.dropzone { display:grid; justify-items:center; padding:20px; border:1px dashed #79978a; background:#eff3ec; text-align:center; color:$green }
+.dropzone:hover { background:#e4ebe2 }
+.dropzone__title { font-weight:bold }
+.upload-section button { color:$green; text-decoration:underline }
+.or-divider { text-align:center; font-size:12px }
+.interview-card__footer { border-top:1px solid $rule; padding:20px 0 }
+.recent-reports { margin-top:40px }
+.recent-reports h2 { padding-bottom:14px; border-bottom:1px solid $ink }
+.report-item { padding:22px 0 }
+.report-item h3 { flex:1; color:$green }
+.report-item .match-score { min-width:150px; text-align:right; font-size:14px }
+#root main.home-page { width:min(92%,680px); flex-direction:column }
+main.home-page section { width:100%; margin:0!important }
+main.home-page .page-header { margin-bottom:24px }
+progress { accent-color:$green }
+#root .form-container { min-width:0; width:min(90%,410px); padding:32px 0; gap:24px }
+.form-container:before { content:"GetTheJob"; border-bottom:2px solid $green; padding-bottom:22px }
+.form-container h1,.loading-screen h1,#root>main>h1 { font-size:40px; color:$green }
+#root .form-container form { gap:18px }
+#root .form-container a { text-decoration:underline }
+@media(max-width:880px) {
+  .interview-layout,.interview-card__body { grid-template-columns:minmax(0,1fr); gap:28px }
+  .interview-nav { margin-bottom:0 }
+  .nav-content { gap:16px }
+  .interview-nav__item { font-size:14px }
+  .score { padding-left:20px }
+  .score strong { font-size:44px }
 }
-#root .link-button{display:inline;background:none;box-shadow:none;padding:0;font-size:inherit}
+@media(max-width:680px) {
+  .mast { height:62px }
+  #root .brand { font-size:26px }
+  .hero,.page-header { padding:26px 0 }
+  .hero h1 { font-size:31px }
+  .hero p,.score span { font-size:12px }
+  .score { padding-left:12px }
+  .score strong { font-size:36px }
+  .interview-nav { flex-direction:column-reverse; align-items:stretch; gap:0; padding-top:16px }
+  .nav-content { justify-content:space-between; gap:8px }
+  .interview-nav__item { flex:1; padding:16px 0 12px; font-size:13px; line-height:1.35 }
+  .content-header h2 { font-size:24px }
+  .q-card__header { grid-template-columns:26px 1fr 16px; gap:8px; padding:18px 0 }
+  .q-card__question { font-size:17px }
+  .q-card__body { padding:0 0 22px; font-size:15px }
+  .interview-card__footer { flex-direction:column-reverse }
+  .generate-btn { width:100% }
+  .report-item { display:grid; gap:5px }
+  .report-item .match-score { text-align:left }
+  .page-header p { font-size:16px }
+}
