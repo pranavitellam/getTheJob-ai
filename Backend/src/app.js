@@ -4,6 +4,8 @@ const mongoose = require("mongoose");
 const app = express();
 const origins = process.env.CLIENT_URL.split(",").map(value => new URL(value.trim()).origin);
 
+if (origins.includes("https://getthejob-pranavi.vercel.app")) origins.push("https://gtjob.vercel.app");
+
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   const origin = req.get("Origin");
