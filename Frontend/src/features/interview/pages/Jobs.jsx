@@ -4,6 +4,7 @@ import {search,focus,alerts} from "./market.mjs"
 import {rank,extract} from "./intelligence"
 import {Simulator,Github,Tracker,Alerts} from "./Career"
 import {eligible} from "./insights.mjs"
+import Semantic from "./Semantic"
 import Insights from "./Insights"
 import "./jobs.css"
 
@@ -83,7 +84,7 @@ export default function Jobs({report}){
    </div>
    <p>Separate multiple locations with commas. Leave blank to search everywhere.</p>
    {filters.early && <p>Based on title, employer career level or experience listed in the description. Associate roles may require experience. Check graduation dates and experience requirements with the employer.</p>}
-   <nav className="toolnav" aria-label="Career tools">{["Matches","Career insights","My skills","Simulator","Applications","Alerts","GitHub"].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);setNotice("");setTopic("");setLimit(25)}}>{m}{m==="Applications"?" ("+career.items.length+")":m==="Alerts"&&newJobs.length?" ("+newJobs.length+")":""}</button>)}</nav>
+   <nav className="toolnav" aria-label="Career tools">{["Matches","Semantic search","Career insights","My skills","Simulator","Applications","Alerts","GitHub"].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);setNotice("");setTopic("");setLimit(25)}}>{m}{m==="Applications"?" ("+career.items.length+")":m==="Alerts"&&newJobs.length?" ("+newJobs.length+")":""}</button>)}</nav>
    {notice&&<p role="status" className="message">{notice}</p>}
    {due.length>0&&<p>Follow up with {due.map(i=>i.company).join(", ")}. <button onClick={()=>setMode("Applications")}>Review applications</button></p>}
    {mode==="Applications"&&<Tracker career={career} save={save}/>}
@@ -96,6 +97,7 @@ export default function Jobs({report}){
    {!feed&&!error&&<p role="status">Checking employer listings…</p>}
    {feed&&<>
      <p className="source">{feed.count} of {feed.total} employer boards checked · {new Date(feed.checked).toLocaleString()} · {feed.jobs.length.toLocaleString()} indexed listings · {feed.refreshing?"Checking more employers…":"Daily refresh"}</p>
+     {mode==="Semantic search"&&<Semantic jobs={feed.jobs} filters={filters} known={known} change={setMode} save={save} items={career.items}/>}
      {mode==="Career insights"&&<Insights results={results} names={names} known={known} uploaded={uploaded} apply={skills=>{reset();setEdit(null);setUploaded(skills)}} clear={()=>{reset();setEdit(null);setUploaded(null)}} review={()=>setMode("My skills")} show={skill=>{reset();setTopic(skill);setEvidenceOnly(true);setMode("Matches")}}/>}
      {mode==="Alerts"&&<Alerts career={career} save={save} feed={feed} filters={filters} known={known}/>}
      {mode==="My skills"&&<div className="career"><h3>My skills</h3><p>Review detected skills or enter your own. Changes affect this session. Only select skills you can demonstrate.</p>
