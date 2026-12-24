@@ -112,7 +112,7 @@ test("CORS, database readiness and safe error responses",()=>{
   load("src/app.js",{
     express:Object.assign(()=>app,{json:()=>null}),
     cors:opts=>{assert.ok(opts.credentials);assert.equal(opts.origin[0],"https://test.example");return null},
-    mongoose,"cookie-parser":()=>null,"./routes/auth.routes":{},"./routes/interview.routes":{},"./routes/tracker.routes":{}
+    mongoose,"cookie-parser":()=>null,"./routes/auth.routes":{},"./routes/interview.routes":{},"./routes/tracker.routes":{},"./routes/alerts.routes":{}
   },{CLIENT_URL:"https://test.example/"});
   const res=response();
   stack[0]({get:()=>"https://other.example"},res);

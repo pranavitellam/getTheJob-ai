@@ -106,3 +106,4 @@ module.exports=async(req,res)=>{
  res.json({count,total,checked,jobs,taxonomy})
 }
 module.exports.normalize=normalize
+module.exports.getFeed=get

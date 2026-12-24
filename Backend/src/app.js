@@ -26,6 +26,7 @@ app.use(require("cookie-parser")());
 app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/interview", require("./routes/interview.routes"));
 app.use("/api/tracker", require("./routes/tracker.routes"));
+app.use("/api/alerts", require("./routes/alerts.routes"));
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   console.error(req.method, req.path, err.name, err.code);
