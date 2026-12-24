@@ -43,6 +43,12 @@ const Home = () => {
                     <h1>{preview ? <>Match score <span className="highlight">{preview.matchScore}%</span></>
                         : progress.stage === "read" ? "Comparing your profile with the job" : "Sending your profile"}</h1>
                 </header>
+                {!preview && (progress.found?.length || progress.missing?.length) ? <>
+                    <h2>Quick keyword check</h2>
+                    {progress.found.length > 0 && <p style={{margin:"1rem 0"}}>Found in your profile · {progress.found.join(", ")}</p>}
+                    {progress.missing.length > 0 && <p style={{margin:"1rem 0"}}>No exact match · {progress.missing.join(", ")}</p>}
+                    <p>This checks wording only. Gemini is reviewing your experience and the job requirements.</p>
+                </> : null}
                 {preview && <>
                     <h2>Skill gaps</h2>
                     {preview.skillGaps.map(({skill,severity},i) =>
