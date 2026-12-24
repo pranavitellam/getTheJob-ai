@@ -38,3 +38,6 @@ interviewRouter.get("/", authMiddleware.authUser, interviewController.getAllInte
 interviewRouter.post("/resume/pdf/:interviewReportId", authMiddleware.authUser, interviewController.generateResumePdfController)
 
 module.exports = interviewRouter;
+const jobs = require("./jobs")
+interviewRouter.get("/jobs", authMiddleware.authUser, jobs)
+interviewRouter.get("/jobs/refresh", jobs)

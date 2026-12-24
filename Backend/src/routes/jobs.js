@@ -1,0 +1,82 @@
+const mongoose = require("mongoose")
+const boards = {
+  "fieldai":"Field AI", "andurilindustries":"Anduril", "aurorainnovation":"Aurora", "waymo":"Waymo",
+  "figureai":"Figure", "skydio":"Skydio", "appliedintuition":"Applied Intuition",
+  "symbotic":"Symbotic", "intrinsicrobotics":"Intrinsic", "nuro":"Nuro", "zipline":"Zipline",
+  "phonepe":"PhonePe", "razorpaysoftwareprivatelimited":"Razorpay", "postman":"Postman",
+  "rubrik":"Rubrik", "stripe":"Stripe", "databricks":"Databricks", "cloudflare":"Cloudflare",
+  "mongodb":"MongoDB", "twilio":"Twilio", "grafanalabs":"Grafana Labs", "gitlab":"GitLab",
+  "meesho":"Meesho", "groww":"Groww", "coinbase":"Coinbase", "okta":"Okta",
+  "a:sarvam":"Sarvam AI", "a:1x":"1X", "a:physicalintelligence":"Physical Intelligence",
+  "a:slingshotai":"Slingshot AI", "a:perplexity":"Perplexity", "a:linear":"Linear",
+  "a:elevenlabs":"ElevenLabs", "a:replit":"Replit", "a:cohere":"Cohere", "a:deel":"Deel"
+}
+const topics = [
+ ["ROS",/\bros(?:2| 2)?\b/],["SLAM",/\bslam\b|simultaneous localization/],["Localization",/locali[sz]ation|odometry/],
+ ["Sensor fusion",/sensor fusion|kalman/],["Motion planning",/path planning|motion planning|trajectory planning/],
+ ["Computer vision",/computer vision|opencv|image processing/],["LiDAR",/lidar/],["Controls",/control systems|control theory|pid control/],
+ ["Robotics",/\brobot(?:ic|ics|s)?\b/],["Embedded systems",/embedded|firmware/],["C++",/c\+\+/],
+ ["Python",/\bpython\b/],["Linux",/\blinux\b/],["Machine learning",/machine learning|\bml\b/],
+ ["Deep learning",/deep learning|pytorch|tensorflow/],["LLMs",/\bllms?\b|large language models?/],
+ ["SQL",/\bsql\b|postgres|mysql/],["Spark",/\bspark\b/],["Statistics",/statistic/],["Tableau",/tableau/],
+ ["React",/\breact(?:js)?\b/],["Node.js",/\bnode\.?js\b/],["JavaScript",/javascript/],["TypeScript",/typescript/],
+ ["Java",/\bjava\b/],["Go",/golang|\bgo programming/],["Rust",/\brust\b/],["Kotlin",/kotlin/],["Swift",/\bswift\b/],
+ ["System design",/system design|distributed systems/],["APIs",/\bapis?\b|restful/],["Docker",/docker/],
+ ["Kubernetes",/kubernetes|\bk8s\b/],["AWS",/\baws\b/],["Azure",/azure/],["CI/CD",/ci.cd|continuous integration/],
+ ["User research",/user research/],["Figma",/figma/],["Product strategy",/product strategy/],["Excel",/microsoft excel|\bexcel\b/],
+ ["Salesforce",/salesforce/],["Financial modeling",/financial model/],["SEO",/\bseo\b/]
+]
+function normalize(j,key){
+ const ash=key.startsWith("a:")
+ const link=new URL(ash?j.jobUrl:j.absolute_url)
+ if(link.protocol!=="https:"||j.isListed===false||!j.title)return null
+ const text=(j.title+" "+(j.descriptionPlain||j.content||"")).replace(/&lt;.*?&gt;|<[^>]*>/gi," ").replace(/&amp;/g,"&").toLowerCase()
+ const location=ash?[j.location,...(j.secondaryLocations||[]).map(x=>x.location),j.isRemote?"Remote":""].filter(Boolean).join(" · "):j.location?.name
+ const date=ash?j.publishedAt:j.updated_at
+ return {title:j.title,company:boards[key],location:location||"Location unspecified",url:link.href,
+ date:Date.parse(date)||0,published:ash,skills:topics.filter(([,regex])=>regex.test(text)).map(([k])=>k)}
+}
+let running,cache
+async function refresh(){
+ const store=mongoose.connection.collection("public_job_boards")
+ const now=Date.now(),day=new Date(now).toISOString().slice(0,10)
+ const old=await store.find({},{projection:{day:1,attempt:1}}).toArray()
+ const queue=Object.keys(boards).filter(key=>{
+   const prev=old.find(o=>o._id===key)
+   return prev?.day!==day && (!prev || now-prev.attempt>1800000)
+ })
+ async function worker(){
+   while(queue.length){
+     const key=queue.shift()
+     const url=key.startsWith("a:")?"https://api.ashbyhq.com/posting-api/job-board/"+key.slice(2):
+       "https://boards-api.greenhouse.io/v1/boards/"+key+"/jobs?content=true"
+     try{
+       const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:"error"})
+       if(!res.ok)throw Error("board unavailable")
+       const data=await res.json()
+       if(!Array.isArray(data.jobs))throw Error("invalid feed")
+       const jobs=data.jobs.flatMap(j=>{try{return normalize(j,key)||[]}catch{return []}})
+       await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now}},{upsert:true})
+     }catch{
+       await store.updateOne({_id:key},{$set:{attempt:now}},{upsert:true})
+     }
+   }
+ }
+ await Promise.all(Array.from({length:4},worker))
+ const rows=await store.find({day}).toArray()
+ const unique=new Map()
+ for(const r of rows)for(const job of r.jobs)unique.set(job.url,job)
+ cache={day,count:rows.length,total:Object.keys(boards).length,checked:Math.min(...rows.map(r=>r.checked)),jobs:[...unique.values()],until:now+1800000}
+ return cache
+}
+async function get(){
+ if(cache?.until>Date.now()&&cache.day===new Date().toISOString().slice(0,10))return cache
+ if(!running)running=refresh().finally(()=>{running=null})
+ return running
+}
+module.exports=async(req,res)=>{
+ const {count,total,checked,jobs}=await get()
+ if(req.path.endsWith("refresh"))return res.json({count,total,checked,openings:jobs.length})
+ if(!count)return res.status(503).json({message:"Job boards are unavailable right now."})
+ res.json({count,total,checked,jobs})
+}
