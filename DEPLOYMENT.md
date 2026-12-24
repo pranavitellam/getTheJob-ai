@@ -21,3 +21,17 @@ For browsers blocking third-party cookies, prefer a same-origin proxy. Put a rew
 ## Source history
 
 This folder started from GitHub's main ZIP. Before committing, fetch origin and reconcile with origin/main in a separate clean checkout. Preserve remote changes. Never force-push this snapshot. Exclude .env files and generated debug artifacts. The upstream snapshot contains Backend/debug.html and Backend/fullpage.png. Review them for private data before publishing. Ignore rules do not remove files already tracked upstream.
+
+## Job alerts (daily email)
+
+Alerts are opt-in. Users turn them on from the jobs page; emails only go to the address on their own account, and every email has a one-click unsubscribe link.
+
+Set these on Render:
+- SMTP_URL: an SMTP connection string, for example smtps://USER:APP_PASSWORD@smtp.gmail.com:465 (Gmail needs an app password) or the SMTP details from Brevo, Resend or SendGrid.
+- ALERT_FROM: the sender, for example "GetTheJob <alerts@your-domain>". With Gmail it must be the same Gmail address.
+- APP_URL: the public frontend address, for example https://getthejob-pranavi.vercel.app. Links in the email and the unsubscribe link use it.
+- CRON_SECRET: a long random value. render.yaml generates one for new services.
+
+Set the same CRON_SECRET value in Vercel's environment variables. Vercel Cron then calls /api/alerts/run every day at 01:30 UTC (07:00 IST) with that secret, after the 00:15 UTC job refresh. The run sends at most one email per user per day and never repeats an opening.
+
+Without SMTP_URL and ALERT_FROM, users can still save alert settings and see the preview, but nothing is sent. Test with "Send me a test email" on the jobs page (limited to one per 10 minutes).
