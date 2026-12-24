@@ -23,15 +23,36 @@ const Home = () => {
     }
 
     const navigate = useNavigate()
+    const [progress, setProgress] = useState(null)
 
     const handleGenerateReport = async () => {
         if (fileError) return
         if (!jobDescription.trim()) return window.alert("Paste a job description first.")
         if (!resumeFile && !selfDescription.trim()) return window.alert("Select a PDF or enter a self-description.")
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+        setProgress({stage:"upload"})
+        const data = await generateReport({ jobDescription, selfDescription, resumeFile, onProgress: setProgress })
+        setProgress(null)
         if (data?._id) navigate(`/interview/${data._id}`)
     }
 
+    if (loading && progress) {
+        const preview = progress.preview
+        return <main className="home-page">
+            <section aria-live="polite" style={{maxWidth:640,margin:"10vh auto",padding:24}}>
+                <header className="page-header">
+                    <h1>{preview ? <>Match score <span className="highlight">{preview.matchScore}%</span></>
+                        : progress.stage === "read" ? "Comparing your profile with the job" : "Sending your profile"}</h1>
+                </header>
+                {preview && <>
+                    <h2>Skill gaps</h2>
+                    {preview.skillGaps.map(({skill,severity},i) =>
+                        <p key={i} style={{margin:"1rem 0"}}>{skill} · {severity} priority</p>)}
+                    <p>Preparing your interview questions and seven-day plan…</p>
+                </>}
+                <progress aria-label="Generating report" style={{width:"100%",marginTop:24}} />
+            </section>
+        </main>
+    }
     if (loading) {
         return (
             <main className='loading-screen'>
