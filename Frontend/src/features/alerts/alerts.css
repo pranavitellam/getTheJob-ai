@@ -1,0 +1,17 @@
+.alerts-panel{border:1px solid #cdd1c8;background:#fff;padding:16px 20px;margin:-10px 0 26px;font-size:14px;color:#232d27}
+.alerts-panel__head{display:flex;align-items:center;gap:12px}
+.alerts-panel__head h3{margin:0;font-size:20px}
+.alerts-panel p{margin:8px 0;color:#515e55;font-size:14px}
+.alerts-panel strong{color:#232d27}
+.alerts-panel .pill{font:600 11px Arial;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:10px;background:#eceee9;color:#515e55}
+.alerts-panel .pill--on{background:#daebdf;color:#0c493b}
+.alerts-panel button{border:1px solid #0c493b;color:#0c493b;background:#fff;padding:7px 13px;border-radius:2px;cursor:pointer;font-size:13px}
+.alerts-panel button.primary{background:#0c493b;color:#fff}
+.alerts-panel button:disabled{opacity:.55;cursor:default}
+.alerts-panel__actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.alerts-panel__form{display:grid;gap:10px;margin-top:10px;max-width:560px}
+.alerts-panel__form label{font-weight:bold;font-size:13px}
+.alerts-panel__form label.check{font-weight:normal;display:flex;gap:8px;align-items:flex-start}
+.alerts-panel__form input:not([type=checkbox]),.alerts-panel__form select{display:block;width:100%;margin-top:5px;padding:7px;border:1px solid #a5afa6;border-radius:2px;font:14px Arial;background:#fff}
+.alerts-panel__preview{color:#0c493b!important}
+.alerts-panel__note{background:#fbf6ec;padding:6px 8px;color:#6b5634!important}

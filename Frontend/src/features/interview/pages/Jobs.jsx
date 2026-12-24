@@ -6,6 +6,7 @@ import {rankJobs} from "../../intelligence/match.js"
 import ProfilePanel from "../../intelligence/ProfilePanel.jsx"
 import Simulator from "../../intelligence/Simulator.jsx"
 import {listApplications,createApplication} from "../../tracker/tracker.api"
+import AlertsPanel from "../../alerts/AlertsPanel.jsx"
 import "./jobs.css"
 
 const STORAGE_KEY="gtj-profile"
@@ -83,6 +84,7 @@ export default function Jobs({report}){
      <p>{report?"Start with your interview role or explore another field.":"Search selected employer career pages and see which openings fit you best."}</p>
    </header>
    {feed&&<ProfilePanel state={mine} setState={setMine} profile={profile} taxonomy={taxonomy} names={names} fromReport={!!reportText}/>}
+   {feed&&personal&&<AlertsPanel profile={profile} profileText={mine.text} level={mine.level} search={filters}/>}
    <div className="filters">
      <label>Role or skill<input type="search" placeholder="e.g. Backend engineer, data analyst, robotics" value={filters.role} onChange={e=>update({role:e.target.value})}/></label>
      <label>Location<input type="search" placeholder="City, country or remote" value={filters.place} onChange={e=>update({place:e.target.value})}/></label>
