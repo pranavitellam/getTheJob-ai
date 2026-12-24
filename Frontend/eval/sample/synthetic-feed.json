@@ -1,0 +1,910 @@
+{
+ "note": "SYNTHETIC postings for testing the script only. Not real jobs.",
+ "jobs": [
+  {
+   "title": "Robotics Software Engineer, New Grad",
+   "company": "Example 1",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/1",
+   "date": 0,
+   "published": true,
+   "required": [
+    "python",
+    "cpp",
+    "ros"
+   ],
+   "preferred": [
+    "slam",
+    "lidar"
+   ],
+   "level": "entry",
+   "years": null,
+   "summary": "Requirements • C++ and Python • ROS 2 Nice to have • SLAM, LiDAR",
+   "skills": []
+  },
+  {
+   "title": "Computer Vision Intern",
+   "company": "Example 2",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/2",
+   "date": 0,
+   "published": true,
+   "required": [
+    "python",
+    "opencv",
+    "deep_learning",
+    "pytorch",
+    "computer_vision"
+   ],
+   "preferred": [],
+   "level": "intern",
+   "years": null,
+   "summary": "Requirements • Python, OpenCV • Deep learning with PyTorch",
+   "skills": []
+  },
+  {
+   "title": "Backend Engineer I",
+   "company": "Example 3",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/3",
+   "date": 0,
+   "published": true,
+   "required": [
+    "java",
+    "go",
+    "rest_api",
+    "sql"
+   ],
+   "preferred": [],
+   "level": "entry",
+   "years": 0,
+   "summary": "Requirements • Java or Go • SQL, REST APIs • 0-1 years of experience",
+   "skills": []
+  },
+  {
+   "title": "Senior Perception Engineer",
+   "company": "Example 4",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/4",
+   "date": 0,
+   "published": true,
+   "required": [
+    "cpp",
+    "sensor_fusion",
+    "perception"
+   ],
+   "preferred": [],
+   "level": "senior",
+   "years": 6,
+   "summary": "Requirements • 6+ years of experience • C++, perception, sensor fusion",
+   "skills": []
+  },
+  {
+   "title": "Data Analyst",
+   "company": "Example 5",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/5",
+   "date": 0,
+   "published": true,
+   "required": [
+    "sql",
+    "tableau_powerbi",
+    "excel"
+   ],
+   "preferred": [
+    "python"
+   ],
+   "level": "unspecified",
+   "years": null,
+   "summary": "You will use SQL, Excel spreadsheets and Tableau. Python is a plus.",
+   "skills": []
+  },
+  {
+   "title": "Machine Learning Engineer",
+   "company": "Example 6",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/6",
+   "date": 0,
+   "published": true,
+   "required": [
+    "python",
+    "ml",
+    "pytorch",
+    "docker"
+   ],
+   "preferred": [
+    "mlops",
+    "aws"
+   ],
+   "level": "unspecified",
+   "years": null,
+   "summary": "Requirements • Python, machine learning, PyTorch • Docker Preferred • MLOps, AWS",
+   "skills": []
+  },
+  {
+   "title": "Embedded Software Engineer",
+   "company": "Example 7",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/7",
+   "date": 0,
+   "published": true,
+   "required": [
+    "c",
+    "embedded",
+    "rtos",
+    "protocols",
+    "linux"
+   ],
+   "preferred": [],
+   "level": "unspecified",
+   "years": null,
+   "summary": "Requirements • Embedded C, RTOS, I2C and SPI • Linux",
+   "skills": []
+  },
+  {
+   "title": "Frontend Engineer",
+   "company": "Example 8",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/8",
+   "date": 0,
+   "published": true,
+   "required": [
+    "typescript",
+    "react",
+    "html_css"
+   ],
+   "preferred": [],
+   "level": "unspecified",
+   "years": null,
+   "summary": "Requirements • React, TypeScript, HTML and CSS",
+   "skills": []
+  },
+  {
+   "title": "Autonomy Engineer",
+   "company": "Example 9",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/9",
+   "date": 0,
+   "published": true,
+   "required": [
+    "motion_planning",
+    "controls",
+    "cpp"
+   ],
+   "preferred": [
+    "ros"
+   ],
+   "level": "unspecified",
+   "years": null,
+   "summary": "Requirements • Motion planning, control systems • C++ Bonus • ROS",
+   "skills": []
+  },
+  {
+   "title": "Mechanical Design Engineer",
+   "company": "Example 10",
+   "location": "Bengaluru",
+   "url": "https://example.org/job/10",
+   "date": 0,
+   "published": true,
+   "required": [
+    "cad",
+    "gdt",
+    "manufacturing"
+   ],
+   "preferred": [],
+   "level": "unspecified",
+   "years": null,
+   "summary": "Requirements • SolidWorks, GD&T, sheet metal manufacturing processes",
+   "skills": []
+  }
+ ],
+ "taxonomy": [
+  {
+   "id": "python",
+   "name": "Python",
+   "field": "software",
+   "pattern": "\\bpython\\b",
+   "hours": 40
+  },
+  {
+   "id": "cpp",
+   "name": "C++",
+   "field": "software",
+   "pattern": "c\\+\\+|\\bcpp\\b",
+   "hours": 80
+  },
+  {
+   "id": "c",
+   "name": "C",
+   "field": "software",
+   "pattern": "\\bc(?=\\s*(?:,|/|and|or)\\s*c\\+\\+)|\\bc programming\\b|\\bembedded c\\b|\\bansi c\\b|\\bin c\\b(?!\\+|#)",
+   "hours": 50
+  },
+  {
+   "id": "java",
+   "name": "Java",
+   "field": "software",
+   "pattern": "\\bjava\\b(?!script)",
+   "hours": 60
+  },
+  {
+   "id": "javascript",
+   "name": "JavaScript",
+   "field": "software",
+   "pattern": "javascript|\\bes6\\b",
+   "hours": 40
+  },
+  {
+   "id": "typescript",
+   "name": "TypeScript",
+   "field": "software",
+   "pattern": "typescript",
+   "hours": 20
+  },
+  {
+   "id": "go",
+   "name": "Go",
+   "field": "software",
+   "pattern": "\\bgolang\\b|\\bgo\\b(?= (?:language|programming|services|microservices|developer|engineer))|(?:in|with|using) go\\b|(?:python|java|rust|c\\+\\+|ruby|scala|kotlin|node(?:\\.js)?)\\s*(?:,|/|and|or)\\s*go\\b|\\bgo\\s*(?:,|/|and|or)\\s*(?:python|java|rust|c\\+\\+|ruby|scala|kotlin)\\b",
+   "hours": 40
+  },
+  {
+   "id": "rust",
+   "name": "Rust",
+   "field": "software",
+   "pattern": "\\brust\\b",
+   "hours": 60
+  },
+  {
+   "id": "kotlin",
+   "name": "Kotlin",
+   "field": "software",
+   "pattern": "\\bkotlin\\b",
+   "hours": 40
+  },
+  {
+   "id": "swift",
+   "name": "Swift",
+   "field": "software",
+   "pattern": "\\bswift\\b(?!ly)",
+   "hours": 40
+  },
+  {
+   "id": "csharp",
+   "name": "C#",
+   "field": "software",
+   "pattern": "c#|\\.net\\b|\\bdotnet\\b",
+   "hours": 50
+  },
+  {
+   "id": "scala",
+   "name": "Scala",
+   "field": "software",
+   "pattern": "\\bscala\\b",
+   "hours": 50
+  },
+  {
+   "id": "r",
+   "name": "R",
+   "field": "data",
+   "pattern": "\\br\\b(?= (?:programming|language|studio|or python|and python))|\\brstudio\\b|python (?:or|and|/) r\\b",
+   "hours": 30
+  },
+  {
+   "id": "matlab",
+   "name": "MATLAB",
+   "field": "engineering",
+   "pattern": "\\bmatlab\\b|simulink",
+   "hours": 30
+  },
+  {
+   "id": "bash",
+   "name": "Shell scripting",
+   "field": "software",
+   "pattern": "\\bbash\\b|shell script",
+   "hours": 15
+  },
+  {
+   "id": "dsa",
+   "name": "Data structures & algorithms",
+   "field": "software",
+   "pattern": "data structures|algorithmic problem|competitive programming|leetcode",
+   "hours": 120
+  },
+  {
+   "id": "oop",
+   "name": "Object-oriented design",
+   "field": "software",
+   "pattern": "object[- ]oriented|\\booop?\\b",
+   "hours": 20
+  },
+  {
+   "id": "system_design",
+   "name": "System design",
+   "field": "software",
+   "pattern": "system design|distributed systems?|scalab(?:le|ility) systems",
+   "hours": 60
+  },
+  {
+   "id": "os",
+   "name": "Operating systems",
+   "field": "software",
+   "pattern": "(?<!robot )operating systems?\\b|\\bos internals\\b|\\bkernel\\b",
+   "hours": 40
+  },
+  {
+   "id": "networking",
+   "name": "Computer networks",
+   "field": "software",
+   "pattern": "computer networking|network protocols|networking fundamentals|tcp/ip|computer networks?",
+   "hours": 30
+  },
+  {
+   "id": "concurrency",
+   "name": "Concurrency",
+   "field": "software",
+   "pattern": "multi-?thread|concurren|parallel programming",
+   "hours": 30
+  },
+  {
+   "id": "linux",
+   "name": "Linux",
+   "field": "software",
+   "pattern": "\\blinux\\b|\\bunix\\b",
+   "hours": 20
+  },
+  {
+   "id": "git",
+   "name": "Git",
+   "field": "software",
+   "pattern": "\\bgit\\b|github|gitlab|version control",
+   "hours": 8
+  },
+  {
+   "id": "testing",
+   "name": "Software testing",
+   "field": "software",
+   "pattern": "unit test|test automation|automated testing|\\btdd\\b|pytest|jest\\b|selenium",
+   "hours": 20
+  },
+  {
+   "id": "react",
+   "name": "React",
+   "field": "web",
+   "pattern": "\\breact(?:\\.?js)?\\b(?! native)",
+   "hours": 40
+  },
+  {
+   "id": "react_native",
+   "name": "React Native",
+   "field": "web",
+   "pattern": "react native",
+   "hours": 30
+  },
+  {
+   "id": "angular",
+   "name": "Angular",
+   "field": "web",
+   "pattern": "\\bangular\\b",
+   "hours": 40
+  },
+  {
+   "id": "vue",
+   "name": "Vue",
+   "field": "web",
+   "pattern": "\\bvue(?:\\.?js)?\\b",
+   "hours": 30
+  },
+  {
+   "id": "html_css",
+   "name": "HTML & CSS",
+   "field": "web",
+   "pattern": "\\bhtml5?\\b|\\bcss3?\\b",
+   "hours": 15
+  },
+  {
+   "id": "nodejs",
+   "name": "Node.js",
+   "field": "web",
+   "pattern": "\\bnode(?:\\.?js)?\\b",
+   "hours": 30
+  },
+  {
+   "id": "express",
+   "name": "Express",
+   "field": "web",
+   "pattern": "\\bexpress(?:\\.?js)?\\b",
+   "hours": 10
+  },
+  {
+   "id": "django",
+   "name": "Django",
+   "field": "web",
+   "pattern": "\\bdjango\\b",
+   "hours": 30
+  },
+  {
+   "id": "flask_fastapi",
+   "name": "Flask / FastAPI",
+   "field": "web",
+   "pattern": "\\bflask\\b|fastapi",
+   "hours": 15
+  },
+  {
+   "id": "spring",
+   "name": "Spring Boot",
+   "field": "web",
+   "pattern": "spring boot|\\bspring\\b(?= framework| mvc)",
+   "hours": 40
+  },
+  {
+   "id": "rest_api",
+   "name": "REST APIs",
+   "field": "web",
+   "pattern": "\\brest(?:ful)? (?:apis?|services)|\\brestful\\b|api design|web services|\\bapis\\b",
+   "hours": 15
+  },
+  {
+   "id": "graphql",
+   "name": "GraphQL",
+   "field": "web",
+   "pattern": "graphql",
+   "hours": 15
+  },
+  {
+   "id": "microservices",
+   "name": "Microservices",
+   "field": "web",
+   "pattern": "micro-?services",
+   "hours": 25
+  },
+  {
+   "id": "android",
+   "name": "Android",
+   "field": "web",
+   "pattern": "\\bandroid\\b",
+   "hours": 60
+  },
+  {
+   "id": "ios",
+   "name": "iOS",
+   "field": "web",
+   "pattern": "\\bios\\b(?! xr)",
+   "hours": 60
+  },
+  {
+   "id": "sql",
+   "name": "SQL",
+   "field": "data",
+   "pattern": "\\bsql\\b|postgres|mysql|sqlite|relational database",
+   "hours": 25
+  },
+  {
+   "id": "nosql",
+   "name": "NoSQL databases",
+   "field": "data",
+   "pattern": "nosql|mongodb|cassandra|dynamodb|redis",
+   "hours": 20
+  },
+  {
+   "id": "spark",
+   "name": "Spark",
+   "field": "data",
+   "pattern": "\\bspark\\b|pyspark",
+   "hours": 30
+  },
+  {
+   "id": "kafka",
+   "name": "Kafka",
+   "field": "data",
+   "pattern": "\\bkafka\\b",
+   "hours": 20
+  },
+  {
+   "id": "airflow",
+   "name": "Airflow / ETL",
+   "field": "data",
+   "pattern": "airflow|\\betl\\b|data pipelines?",
+   "hours": 25
+  },
+  {
+   "id": "pandas",
+   "name": "Pandas / NumPy",
+   "field": "data",
+   "pattern": "pandas|numpy",
+   "hours": 20
+  },
+  {
+   "id": "statistics",
+   "name": "Statistics",
+   "field": "data",
+   "pattern": "statistic|probability|hypothesis test|a/b test",
+   "hours": 40
+  },
+  {
+   "id": "tableau_powerbi",
+   "name": "Tableau / Power BI",
+   "field": "data",
+   "pattern": "tableau|power ?bi|looker",
+   "hours": 15
+  },
+  {
+   "id": "excel",
+   "name": "Excel",
+   "field": "business",
+   "pattern": "microsoft excel|\\bms excel\\b|advanced excel|excel (?:skills|models|proficiency)|spreadsheets?",
+   "hours": 10
+  },
+  {
+   "id": "ml",
+   "name": "Machine learning",
+   "field": "ml",
+   "pattern": "machine learning|\\bml\\b|scikit|sklearn|xgboost",
+   "hours": 80
+  },
+  {
+   "id": "deep_learning",
+   "name": "Deep learning",
+   "field": "ml",
+   "pattern": "deep learning|neural networks?",
+   "hours": 60
+  },
+  {
+   "id": "pytorch",
+   "name": "PyTorch",
+   "field": "ml",
+   "pattern": "pytorch|\\btorch\\b",
+   "hours": 30
+  },
+  {
+   "id": "tensorflow",
+   "name": "TensorFlow",
+   "field": "ml",
+   "pattern": "tensorflow|\\bkeras\\b",
+   "hours": 30
+  },
+  {
+   "id": "nlp",
+   "name": "NLP",
+   "field": "ml",
+   "pattern": "\\bnlp\\b|natural language processing|text classification",
+   "hours": 40
+  },
+  {
+   "id": "llm",
+   "name": "LLMs",
+   "field": "ml",
+   "pattern": "\\bllms?\\b|large language models?|generative ai|\\bgenai\\b|\\brag\\b|prompt engineering|transformers?\\b",
+   "hours": 30
+  },
+  {
+   "id": "computer_vision",
+   "name": "Computer vision",
+   "field": "ml",
+   "pattern": "computer vision|image processing|object detection|image segmentation|\\bcv\\b(?= (?:models|algorithms|pipelines))",
+   "hours": 50
+  },
+  {
+   "id": "opencv",
+   "name": "OpenCV",
+   "field": "ml",
+   "pattern": "opencv",
+   "hours": 15
+  },
+  {
+   "id": "reinforcement_learning",
+   "name": "Reinforcement learning",
+   "field": "ml",
+   "pattern": "reinforcement learning|\\brl\\b(?= (?:algorithms|policies|agents))",
+   "hours": 50
+  },
+  {
+   "id": "mlops",
+   "name": "MLOps",
+   "field": "ml",
+   "pattern": "mlops|model deployment|model serving|mlflow|kubeflow",
+   "hours": 30
+  },
+  {
+   "id": "distributed_training",
+   "name": "Distributed training",
+   "field": "ml",
+   "pattern": "distributed training|\\bddp\\b|deepspeed|\\bfsdp\\b|multi-gpu",
+   "hours": 30
+  },
+  {
+   "id": "cuda",
+   "name": "CUDA / GPU programming",
+   "field": "ml",
+   "pattern": "\\bcuda\\b|gpu programming|\\btriton\\b",
+   "hours": 50
+  },
+  {
+   "id": "aws",
+   "name": "AWS",
+   "field": "cloud",
+   "pattern": "\\baws\\b|amazon web services|\\bec2\\b|\\bs3\\b|lambda functions?",
+   "hours": 30
+  },
+  {
+   "id": "gcp",
+   "name": "GCP",
+   "field": "cloud",
+   "pattern": "\\bgcp\\b|google cloud",
+   "hours": 30
+  },
+  {
+   "id": "azure",
+   "name": "Azure",
+   "field": "cloud",
+   "pattern": "\\bazure\\b",
+   "hours": 30
+  },
+  {
+   "id": "docker",
+   "name": "Docker",
+   "field": "cloud",
+   "pattern": "docker|containeri[sz]",
+   "hours": 12
+  },
+  {
+   "id": "kubernetes",
+   "name": "Kubernetes",
+   "field": "cloud",
+   "pattern": "kubernetes|\\bk8s\\b|\\bhelm\\b",
+   "hours": 30
+  },
+  {
+   "id": "ci_cd",
+   "name": "CI/CD",
+   "field": "cloud",
+   "pattern": "ci/cd|\\bci\\b(?:\\s*/\\s*cd)?(?= pipelines?)|continuous (?:integration|delivery|deployment)|jenkins|github actions",
+   "hours": 12
+  },
+  {
+   "id": "terraform",
+   "name": "Terraform / IaC",
+   "field": "cloud",
+   "pattern": "terraform|infrastructure as code|\\biac\\b|cloudformation",
+   "hours": 20
+  },
+  {
+   "id": "security",
+   "name": "Security",
+   "field": "cloud",
+   "pattern": "application security|information security|cyber ?security|security engineering|cryptograph|\\bowasp\\b|penetration test",
+   "hours": 40
+  },
+  {
+   "id": "ros",
+   "name": "ROS / ROS 2",
+   "field": "robotics",
+   "pattern": "\\bros ?2?\\b|robot operating system",
+   "hours": 40
+  },
+  {
+   "id": "slam",
+   "name": "SLAM",
+   "field": "robotics",
+   "pattern": "\\bslam\\b|simultaneous locali[sz]ation",
+   "hours": 50
+  },
+  {
+   "id": "localization",
+   "name": "Localization",
+   "field": "robotics",
+   "pattern": "locali[sz]ation|odometry|state estimation",
+   "hours": 40
+  },
+  {
+   "id": "sensor_fusion",
+   "name": "Sensor fusion",
+   "field": "robotics",
+   "pattern": "sensor fusion|kalman|\\bekf\\b|particle filter",
+   "hours": 40
+  },
+  {
+   "id": "motion_planning",
+   "name": "Motion planning",
+   "field": "robotics",
+   "pattern": "path planning|motion planning|trajectory (?:planning|optimi[sz]ation)|\\bnav2\\b|navigation stack",
+   "hours": 50
+  },
+  {
+   "id": "controls",
+   "name": "Control systems",
+   "field": "robotics",
+   "pattern": "control systems?|control theory|\\bpid\\b|\\bmpc\\b|model predictive control|feedback control",
+   "hours": 50
+  },
+  {
+   "id": "lidar",
+   "name": "LiDAR / 3D perception",
+   "field": "robotics",
+   "pattern": "lidar|point clouds?|\\bpcl\\b",
+   "hours": 30
+  },
+  {
+   "id": "perception",
+   "name": "Perception",
+   "field": "robotics",
+   "pattern": "\\bperception\\b",
+   "hours": 40
+  },
+  {
+   "id": "kinematics",
+   "name": "Kinematics & dynamics",
+   "field": "robotics",
+   "pattern": "kinematics|rigid body dynamics|robot dynamics|manipulator",
+   "hours": 40
+  },
+  {
+   "id": "simulation",
+   "name": "Robotics simulation",
+   "field": "robotics",
+   "pattern": "gazebo|isaac sim|mujoco|\\bwebots\\b|pybullet",
+   "hours": 20
+  },
+  {
+   "id": "embedded",
+   "name": "Embedded systems",
+   "field": "embedded",
+   "pattern": "embedded (?:systems?|software|c\\b|linux|development|engineer|hardware|programming)|firmware|microcontroller|\\bmcu\\b|\\bstm32\\b|arduino|esp32",
+   "hours": 60
+  },
+  {
+   "id": "rtos",
+   "name": "RTOS",
+   "field": "embedded",
+   "pattern": "\\brtos\\b|freertos|zephyr|real-time operating",
+   "hours": 30
+  },
+  {
+   "id": "protocols",
+   "name": "Embedded protocols",
+   "field": "embedded",
+   "pattern": "\\bi2c\\b|\\bspi\\b|\\buart\\b|\\bcan bus\\b|\\bcan\\b(?= protocol| bus)|\\bmodbus\\b",
+   "hours": 20
+  },
+  {
+   "id": "pcb",
+   "name": "PCB design",
+   "field": "embedded",
+   "pattern": "\\bpcb\\b|altium|kicad|schematic design",
+   "hours": 40
+  },
+  {
+   "id": "fpga",
+   "name": "FPGA / HDL",
+   "field": "embedded",
+   "pattern": "\\bfpga\\b|verilog|\\bvhdl\\b|systemverilog|\\brtl\\b",
+   "hours": 60
+  },
+  {
+   "id": "vlsi",
+   "name": "VLSI",
+   "field": "embedded",
+   "pattern": "\\bvlsi\\b|\\basics?\\b(?! skills| knowledge| understanding)|physical design|static timing",
+   "hours": 80
+  },
+  {
+   "id": "signal_processing",
+   "name": "Signal processing",
+   "field": "embedded",
+   "pattern": "signal processing|\\bdsp\\b",
+   "hours": 40
+  },
+  {
+   "id": "power_electronics",
+   "name": "Power electronics",
+   "field": "embedded",
+   "pattern": "power electronics|motor control|inverters?\\b|battery management|\\bbms\\b",
+   "hours": 50
+  },
+  {
+   "id": "cad",
+   "name": "CAD",
+   "field": "mechanical",
+   "pattern": "\\bcad\\b|solidworks|catia|\\bcreo\\b|autocad|fusion 360|\\bnx\\b(?= cad)|siemens nx|inventor\\b",
+   "hours": 40
+  },
+  {
+   "id": "fea",
+   "name": "FEA / simulation",
+   "field": "mechanical",
+   "pattern": "\\bfea\\b|finite element|ansys|abaqus|structural analysis",
+   "hours": 50
+  },
+  {
+   "id": "cfd",
+   "name": "CFD",
+   "field": "mechanical",
+   "pattern": "\\bcfd\\b|computational fluid|ansys fluent|openfoam",
+   "hours": 50
+  },
+  {
+   "id": "gdt",
+   "name": "GD&T",
+   "field": "mechanical",
+   "pattern": "gd&t|gd & t|geometric dimensioning|tolerance stack",
+   "hours": 20
+  },
+  {
+   "id": "manufacturing",
+   "name": "Manufacturing processes",
+   "field": "mechanical",
+   "pattern": "manufacturing process|machining|injection molding|sheet metal|\\bdfm\\b|\\bdfma\\b|additive manufacturing|3d printing|\\bcnc\\b",
+   "hours": 40
+  },
+  {
+   "id": "thermal",
+   "name": "Thermal engineering",
+   "field": "mechanical",
+   "pattern": "thermal (?:analysis|management|design)|heat transfer|thermodynamics",
+   "hours": 40
+  },
+  {
+   "id": "lean",
+   "name": "Lean / Six Sigma",
+   "field": "mechanical",
+   "pattern": "lean manufacturing|six sigma|kaizen|\\b5s\\b|\\bfmea\\b|root cause analysis",
+   "hours": 20
+  },
+  {
+   "id": "plc",
+   "name": "PLC / automation",
+   "field": "mechanical",
+   "pattern": "\\bplc\\b|\\bscada\\b|ladder logic|industrial automation",
+   "hours": 30
+  },
+  {
+   "id": "figma",
+   "name": "Figma",
+   "field": "design",
+   "pattern": "figma|sketch app|adobe xd",
+   "hours": 15
+  },
+  {
+   "id": "ux_research",
+   "name": "User research",
+   "field": "design",
+   "pattern": "user research|usability test|ux research",
+   "hours": 25
+  },
+  {
+   "id": "product_management",
+   "name": "Product management",
+   "field": "business",
+   "pattern": "product management|product strategy|product roadmap|\\bprd\\b",
+   "hours": 40
+  },
+  {
+   "id": "financial_modeling",
+   "name": "Financial modeling",
+   "field": "business",
+   "pattern": "financial model|\\bvaluations?\\b|\\bdcf\\b",
+   "hours": 40
+  },
+  {
+   "id": "salesforce",
+   "name": "Salesforce / CRM",
+   "field": "business",
+   "pattern": "salesforce|\\bcrm\\b",
+   "hours": 20
+  },
+  {
+   "id": "seo",
+   "name": "SEO / marketing analytics",
+   "field": "business",
+   "pattern": "\\bseo\\b|\\bsem\\b|google analytics|growth marketing",
+   "hours": 20
+  },
+  {
+   "id": "communication",
+   "name": "Communication",
+   "field": "general",
+   "pattern": "communication skills|written and verbal|verbal and written|stakeholder management",
+   "hours": 0
+  }
+ ]
+}

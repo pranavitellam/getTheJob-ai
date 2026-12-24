@@ -1,0 +1,34 @@
+[
+ {
+  "name": "synthetic-vision-fresher",
+  "level": "fresher",
+  "resume": "Final-year student. Projects: lane detection in Python with OpenCV; crop disease classifier using PyTorch deep learning. Machine learning coursework.",
+  "labels": {
+   "https://example.org/job/2": 3,
+   "https://example.org/job/6": 2,
+   "https://example.org/job/1": 1,
+   "https://example.org/job/4": 0
+  }
+ },
+ {
+  "name": "synthetic-robotics-fresher",
+  "level": "fresher",
+  "resume": "TurtleBot3 project with ROS 2, SLAM and Nav2 in Gazebo. C++ and Python. Control systems course with PID.",
+  "labels": {
+   "https://example.org/job/1": 3,
+   "https://example.org/job/9": 3,
+   "https://example.org/job/4": 1,
+   "https://example.org/job/7": 1
+  }
+ },
+ {
+  "name": "synthetic-web-fresher",
+  "level": "fresher",
+  "resume": "Built a MERN app: React, Node.js, Express, MongoDB. Some Java and SQL from coursework. REST APIs.",
+  "labels": {
+   "https://example.org/job/8": 3,
+   "https://example.org/job/3": 3,
+   "https://example.org/job/5": 1
+  }
+ }
+]
