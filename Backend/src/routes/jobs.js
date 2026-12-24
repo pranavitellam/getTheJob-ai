@@ -67,6 +67,9 @@ async function refresh(){
        const data=Array.isArray(payload)?{jobs:payload}:payload
        if(!Array.isArray(data.jobs))throw Error("invalid feed")
        const jobs=data.jobs.flatMap(j=>{try{return normalize(j,key)||[]}catch{return []}})
+       const prior=await store.findOne({_id:key})
+       const seen=new Map((prior?.jobs||[]).map(j=>[j.url,j.firstSeen||prior.checked]))
+       for(const job of jobs)job.firstSeen=seen.get(job.url)||now
        await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now}},{upsert:true})
      }catch{
        await store.updateOne({_id:key},{$set:{attempt:now}},{upsert:true})
@@ -88,7 +91,11 @@ async function get(){
 }
 module.exports=async(req,res)=>{
  const {count,total,checked,jobs}=await get()
- if(req.path.endsWith("refresh"))return res.json({count,total,checked,openings:jobs.length,unavailable:cache.unavailable})
+ if(req.path.endsWith("refresh")){
+   if(req.get("User-Agent")==="vercel-cron/1.0")await require("./career").digest(jobs,cache.day)
+   return res.json({count,total,checked,openings:jobs.length,unavailable:cache.unavailable})
+ }
  if(!count)return res.status(503).json({message:"Job boards are unavailable right now."})
  res.json({count,total,checked,jobs})
 }
+module.exports.get=get

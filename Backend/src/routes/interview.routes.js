@@ -41,3 +41,5 @@ module.exports = interviewRouter;
 const jobs = require("./jobs")
 interviewRouter.get("/jobs", authMiddleware.authUser, jobs)
 interviewRouter.get("/jobs/refresh", jobs)
+const career = require("./career")
+interviewRouter.route("/career").get(authMiddleware.authUser,career.handle).post(authMiddleware.authUser,career.handle)
