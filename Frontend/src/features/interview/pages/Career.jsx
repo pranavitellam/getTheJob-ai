@@ -23,7 +23,7 @@ export function Simulator({jobs,choices,added,setAdded,target,setTarget}){
  <input aria-label={o.name+" hours"} type="number" min="1" value={o.hours} onChange={e=>{setHours({...hours,[o.name]:Math.max(1,+e.target.value)});setPlan(null)}}/> h</div>)}</div>
  <button className="primary-button" onClick={()=>{const best=optimize(jobs,options,budget,target);setAdded(best.names);setPlan(best)}}>Optimize my time</button>
  <button onClick={()=>{setAdded([]);setPlan(null)}}>Reset scenario</button>
- {plan&&<p role="status">{plan.gain?plan.names.join(" + ")+" · "+plan.hours+" hours · "+plan.gain+" additional openings at target":"No combination in this budget reaches the target for additional listings. Try more hours or a lower target."}</p>}
+ {plan&&<p role="status">{plan.gain?plan.names.join(" + ")+" · "+plan.hours+" hours · "+plan.gain+" additional "+(plan.gain===1?"opening":"openings")+" at target":"No combination in this budget reaches the target for additional listings. Try more hours or a lower target."}</p>}
  </div>
 }
 export function Github({evidence,setEvidence}){
