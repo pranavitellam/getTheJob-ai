@@ -1,5 +1,10 @@
 const mongoose = require("mongoose")
 const boards = {
+  "l:Wayground":"Wayground", "l:paytm":"Paytm", "l:meesho":"Meesho", "l:zoox":"Zoox",
+  "l:swiggy":"Swiggy", "l:porter":"Porter", "l:atlassian":"Atlassian", "l:jar":"Jar", "l:cred":"CRED",
+  "l:appen":"Appen", "l:nium":"Nium", "l:matchgroup":"Match Group",
+  "dreamsports":"Dream Sports", "alphasense":"AlphaSense", "hackerrank":"HackerRank", "zscaler":"Zscaler",
+  "gleanwork":"Glean", "elastic":"Elastic", "jumptrading":"Jump Trading", "towerresearchcapital":"Tower Research Capital",
   "fieldai":"Field AI", "andurilindustries":"Anduril", "aurorainnovation":"Aurora", "waymo":"Waymo",
   "figureai":"Figure", "skydio":"Skydio", "appliedintuition":"Applied Intuition",
   "symbotic":"Symbotic", "intrinsicrobotics":"Intrinsic", "nuro":"Nuro", "zipline":"Zipline",
@@ -27,6 +32,10 @@ const topics = [
  ["Salesforce",/salesforce/],["Financial modeling",/financial model/],["SEO",/\bseo\b/]
 ]
 function normalize(j,key){
+ if(key.startsWith("l:")){
+   j={title:j.text,absolute_url:j.hostedUrl,location:{name:j.categories?.location},
+     content:[j.descriptionPlain,...(j.lists||[]).map(x=>x.content)].join(" ")}
+ }
  const ash=key.startsWith("a:")
  const link=new URL(ash?j.jobUrl:j.absolute_url)
  if(link.protocol!=="https:"||j.isListed===false||!j.title)return null
@@ -48,12 +57,14 @@ async function refresh(){
  async function worker(){
    while(queue.length){
      const key=queue.shift()
-     const url=key.startsWith("a:")?"https://api.ashbyhq.com/posting-api/job-board/"+key.slice(2):
+     const url=key.startsWith("l:")?"https://api.lever.co/v0/postings/"+key.slice(2)+"?mode=json":
+       key.startsWith("a:")?"https://api.ashbyhq.com/posting-api/job-board/"+key.slice(2):
        "https://boards-api.greenhouse.io/v1/boards/"+key+"/jobs?content=true"
      try{
        const res=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:"error"})
        if(!res.ok)throw Error("board unavailable")
-       const data=await res.json()
+       const payload=await res.json()
+       const data=Array.isArray(payload)?{jobs:payload}:payload
        if(!Array.isArray(data.jobs))throw Error("invalid feed")
        const jobs=data.jobs.flatMap(j=>{try{return normalize(j,key)||[]}catch{return []}})
        await store.updateOne({_id:key},{$set:{jobs,day,checked:now,attempt:now}},{upsert:true})
@@ -66,7 +77,8 @@ async function refresh(){
  const rows=await store.find({day}).toArray()
  const unique=new Map()
  for(const r of rows)for(const job of r.jobs)unique.set(job.url,job)
- cache={day,count:rows.length,total:Object.keys(boards).length,checked:Math.min(...rows.map(r=>r.checked)),jobs:[...unique.values()],until:now+1800000}
+ cache={day,count:rows.length,total:Object.keys(boards).length,checked:Math.min(...rows.map(r=>r.checked)),jobs:[...unique.values()],until:now+1800000,
+   unavailable:Object.keys(boards).filter(k=>!rows.some(r=>r._id===k))}
  return cache
 }
 async function get(){
@@ -76,7 +88,7 @@ async function get(){
 }
 module.exports=async(req,res)=>{
  const {count,total,checked,jobs}=await get()
- if(req.path.endsWith("refresh"))return res.json({count,total,checked,openings:jobs.length})
+ if(req.path.endsWith("refresh"))return res.json({count,total,checked,openings:jobs.length,unavailable:cache.unavailable})
  if(!count)return res.status(503).json({message:"Job boards are unavailable right now."})
  res.json({count,total,checked,jobs})
 }
