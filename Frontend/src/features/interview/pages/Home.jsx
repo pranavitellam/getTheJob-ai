@@ -9,11 +9,25 @@ const Home = () => {
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
     const resumeInputRef = useRef()
+    const [resumeFile, setResumeFile] = useState(null)
+    const [fileError, setFileError] = useState("")
+    const selectResume = files => {
+        if (!files.length) return
+        const file = files[0]
+        const error = files.length !== 1 || !/\.pdf$/i.test(file.name)
+            ? "Choose one PDF file."
+            : !file.size ? "This file is empty."
+            : file.size > 3 * 1024 * 1024 ? "Choose a PDF up to 3 MB." : ""
+        setFileError(error)
+        setResumeFile(error ? null : file)
+    }
 
     const navigate = useNavigate()
 
     const handleGenerateReport = async () => {
-        const resumeFile = resumeInputRef.current.files[ 0 ]
+        if (fileError) return
+        if (!jobDescription.trim()) return window.alert("Paste a job description first.")
+        if (!resumeFile && !selfDescription.trim()) return window.alert("Select a PDF or enter a self-description.")
         const data = await generateReport({ jobDescription, selfDescription, resumeFile })
         if (data?._id) navigate(`/interview/${data._id}`)
     }
@@ -78,14 +92,32 @@ const Home = () => {
                                 Upload Resume
                                 <span className='badge badge--best'>Best Results</span>
                             </label>
-                            <label className='dropzone' htmlFor='resume'>
+                            <label className='dropzone' htmlFor='resume' tabIndex={0} role="button"
+                                onKeyDown={e => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault()
+                                        resumeInputRef.current.click()
+                                    }
+                                }}
+                                onDragOver={e => e.preventDefault()}
+                                onDrop={e => { e.preventDefault(); selectResume(e.dataTransfer.files) }}>
                                 <span className='dropzone__icon'>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
                                 </span>
-                                <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
-                                <p className='dropzone__subtitle'>PDF (Max 3 MB)</p>
-                                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='.pdf' />
+                                <p className='dropzone__title' role="status" style={{overflowWrap:"anywhere"}}>
+                                    {resumeFile ? "Selected: " + resumeFile.name : "Click to upload or drag & drop"}
+                                </p>
+                                <p className='dropzone__subtitle'>{resumeFile
+                                    ? Math.ceil(resumeFile.size / 1024) + " KB · Uploads when you generate your plan. Click to replace."
+                                    : "PDF (Max 3 MB)"}</p>
+                                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='.pdf,application/pdf'
+                                    onChange={e => { selectResume(e.target.files); e.target.value = "" }} />
                             </label>
+                            {fileError && <p role="alert">{fileError}</p>}
+                            {(resumeFile || fileError) && <button type="button"
+                                onClick={() => { setResumeFile(null); setFileError("") }}>
+                                {resumeFile ? "Remove PDF" : "Clear selection"}
+                            </button>}
                         </div>
 
                         {/* OR Divider */}
