@@ -77,7 +77,7 @@ export default function Jobs({report}){
      <label><input type="checkbox" checked={filters.early} onChange={e=>update({early:e.target.checked})}/> Internships &amp; early careers</label>
    </div>
    <p>Separate multiple locations with commas. Leave blank to search everywhere.</p>
-   {filters.early && <p>Based on title or employer career level. Associate roles may require experience. Check graduation dates and experience requirements with the employer.</p>}
+   {filters.early && <p>Based on title, employer career level or experience listed in the description. Associate roles may require experience. Check graduation dates and experience requirements with the employer.</p>}
    <nav className="toolnav" aria-label="Career tools">{["Matches","My skills","Simulator","Applications","Alerts","GitHub"].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);setNotice("");setTopic("");setLimit(25)}}>{m}{m==="Applications"?" ("+career.items.length+")":m==="Alerts"&&newJobs.length?" ("+newJobs.length+")":""}</button>)}</nav>
    {notice&&<p role="status" className="message">{notice}</p>}
    {due.length>0&&<p>Follow up with {due.map(i=>i.company).join(", ")}. <button onClick={()=>setMode("Applications")}>Review applications</button></p>}

@@ -1,4 +1,6 @@
 const aliases=[
+ [/\b(?:sde|swe)[ -]?1\b/g,"software engineer 1"],
+ [/\b(?:freshers|fresher)\b/g,"fresher"],[/\bjr\b/g,"junior"],
  [/\bsoftware development engineer\b/g,"software engineer"],[/\bprogrammer\b/g,"software engineer"],
  [/\b(?:internship|interns)\b/g,"intern"],[/\bdata analytics\b/g,"data analyst"],
  [/\b(?:recruiter|recruiters)\b/g,"recruiting"],[/\bdev ops\b/g,"devops"],
@@ -18,11 +20,11 @@ function clean(text){
  for(const [pattern,term] of aliases)value=value.replace(pattern,term)
  return value.replace(/[^\p{L}\p{N}+#]+/gu," ").trim()
 }
-const ignore=new Set("the for in a an of and or with at on advanced junior senior jr sr i ii iii iv entry level new grad graduate experienced".split(" "))
+const ignore=new Set("the for in a an of and or with at on advanced junior senior jr sr i ii iii iv entry level new grad graduate experienced fresher".split(" "))
 const generic=new Set("engineer manager analyst specialist associate assistant officer intern internship lead head director coordinator executive consultant professional staff principal team services operations technical software business".split(" "))
-const entry=/\b(intern|internship|trainee|new grad|graduate|junior|entry level|early career|apprentice|engineer i|campus|fresher)\b/
-const senior=/\b(senior|sr|staff|principal|director|lead|head|vp)\b/
-const cities=/\b(bengaluru|mumbai|hyderabad|pune|chennai|delhi|gurugram|noida|kolkata|india|ahmedabad|kochi|surat)\b/
+const entry=/\b(intern|internship|trainee|new grad|graduate|junior|entry level|early careers?|apprentice|new college grad|entrylevel|engineer i|campus|fresher)\b/
+const senior=/\b(senior|sr|staff|principal|director|lead|head|vp|manager ii|engineer ii|engineer iii)\b/
+const cities=/\b(bengaluru|mumbai|hyderabad|pune|chennai|delhi|gurugram|noida|kolkata|india|ahmedabad|kochi|surat|coimbatore|jaipur|indore|chandigarh|mysuru|mysore|nagpur|thiruvananthapuram|vadodara|bhubaneswar|visakhapatnam|vijayawada|lucknow|navi mumbai|karnataka|maharashtra|telangana|tamil nadu|gujarat|kerala)\b/
 const contains=(text,term)=>!!term&&(" "+text+" ").includes(" "+term+" ")
 const terms=text=>[...new Set(text.split(" ").filter(w=>w&&!ignore.has(w)))]
 const index=new WeakMap()
@@ -39,7 +41,8 @@ function prepare(jobs){
  return result
 }
 export function search(jobs,{role,place,early},description=""){
- const q=clean(role),where=place.split(/[,;|]/).map(clean).filter(Boolean),words=terms(q),profile=clean(description)
+ const normalized=clean(role)
+ const q=early?(normalized.replace(/\b(?:freshers?|junior|entry level|new grad|graduate)\b/g," ").replace(/ +/g," ").trim()||normalized):normalized,where=place.split(/[,;|]/).map(clean).filter(Boolean),words=terms(q),profile=clean(description)
  const {rows,counts}=prepare(jobs)
  const weights=words.map(w=>(generic.has(w)?0.35:1)*Math.log(2+jobs.length/(1+(counts.get(w)||0))))
  const sum=weights.reduce((a,b)=>a+b,0)||1
@@ -58,7 +61,8 @@ export function search(jobs,{role,place,early},description=""){
      (hits.length===1&&words.length>=2&&skills.includes(hits[0])&&words.filter(w=>!generic.has(w)).length>=2))
    const skill=skills.includes(q)
    const roleSkill=words.some(w=>skills.includes(w))&&hits.some(w=>generic.has(w))
-   const similar=(q==="software engineer"&&/\b(frontend|backend|fullstack|android|ios|platform|web) engineer\b/.test(title))||
+   const similar=(words.length===2&&words.includes("software")&&words.includes("engineer")&&
+     /\b(?:(?:frontend|backend|fullstack|android|ios|platform|web) engineer|(?:software(?: development)?|frontend|backend|fullstack|android|ios|web development) (?:intern|trainee|apprentice))\b/.test(title))||
      (q==="data analyst"&&/\b(business intelligence|analytics) (engineer|analyst|specialist)\b/.test(title))
    if(q&&!direct&&!full&&!skill&&!related&&!shared&&!similar&&!roleSkill)continue
    const reason=direct||full?"Title match":skill?"Skill mentioned":shared?"Shared description topics":roleSkill?"Related skill":"Related title"
