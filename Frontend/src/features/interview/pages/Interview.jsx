@@ -1,4 +1,3 @@
-import '../style/interview.scss'
 import { useInterview } from '../hooks/useInterview.js'
 import { useParams } from 'react-router-dom'
 import { useState  } from 'react'
@@ -7,29 +6,29 @@ import { useState  } from 'react'
 const NAV_ITEMS = [
     { id: 'technical', label: 'Technical Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>) },
     { id: 'behavioral', label: 'Behavioral Questions', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>) },
-    { id: 'roadmap', label: 'Road Map', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>) },
+    { id: 'roadmap', label: 'Roadmap', icon: (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>) },
 ]
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 const QuestionCard = ({ item, index }) => {
-    const [ open, setOpen ] = useState(false)
+    const [ open, setOpen ] = useState(index === 0)
     return (
         <div className='q-card'>
-            <div className='q-card__header' onClick={() => setOpen(o => !o)}>
+            <button type="button" aria-expanded={open} className="q-card__header" onClick={() => setOpen(o => !o)}>
                 <span className='q-card__index'>Q{index + 1}</span>
-                <p className='q-card__question'>{item.question}</p>
+                <span className='q-card__question'>{item.question}</span>
                 <span className={`q-card__chevron ${open ? 'q-card__chevron--open' : ''}`}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
                 </span>
-            </div>
+            </button>
             {open && (
                 <div className='q-card__body'>
                     <div className='q-card__section'>
-                        <span className='q-card__tag q-card__tag--intention'>Intention</span>
+                        <span className='q-card__tag q-card__tag--intention'>What they’re assessing</span>
                         <p>{item.intention}</p>
                     </div>
                     <div className='q-card__section'>
-                        <span className='q-card__tag q-card__tag--answer'>Model Answer</span>
+                        <span className='q-card__tag q-card__tag--answer'>Sample answer</span>
                         <p>{item.answer}</p>
                     </div>
                 </div>
@@ -65,19 +64,23 @@ const Interview = () => {
     if (loading) {
         return (
             <main className='loading-screen'>
-                <h1>Loading your interview plan...</h1>
+                <h1>Preparing your interview materials…</h1>
             </main>
         )
     }
 
-    const scoreColor =
-        report.matchScore >= 80 ? 'score--high' :
-            report.matchScore >= 60 ? 'score--mid' : 'score--low'
-
-
     return (
         <div className='interview-page'>
-            <div className='interview-layout'>
+            
+            <header className="mast"><a href="/" className="brand">GetTheJob</a><a href="/">← All plans</a></header>
+            <section className="hero">
+                <div><small>Interview plan</small><h1>{report.title || "Interview preparation"}</h1>
+                <p>{report.technicalQuestions.length + report.behavioralQuestions.length} practice questions · {report.preparationPlan.length} days of preparation</p></div>
+                <div className="score" style={{"--arc": Math.min(100,Math.max(0,report.matchScore))+"%"}}>
+                    <strong>{report.matchScore}%</strong><span>Match score</span>
+                </div>
+            </section>
+            <div className="interview-layout">
 
                 {/* ── Left Nav ── */}
                 <nav className='interview-nav'>
@@ -85,7 +88,7 @@ const Interview = () => {
                         <p className='interview-nav__label'>Sections</p>
                         {NAV_ITEMS.map(item => (
                             <button
-                                key={item.id}
+                                key={item.id} aria-pressed={activeNav === item.id}
                                 className={`interview-nav__item ${activeNav === item.id ? 'interview-nav__item--active' : ''}`}
                                 onClick={() => setActiveNav(item.id)}
                             >
@@ -137,7 +140,7 @@ const Interview = () => {
                     {activeNav === 'roadmap' && (
                         <section>
                             <div className='content-header'>
-                                <h2>Preparation Road Map</h2>
+                                <h2>Preparation Roadmap</h2>
                                 <span className='content-header__count'>{report.preparationPlan.length}-day plan</span>
                             </div>
                             <div className='roadmap-list'>
@@ -154,25 +157,13 @@ const Interview = () => {
                 {/* ── Right Sidebar ── */}
                 <aside className='interview-sidebar'>
 
-                    {/* Match Score */}
-                    <div className='match-score'>
-                        <p className='match-score__label'>Match Score</p>
-                        <div className={`match-score__ring ${scoreColor}`}>
-                            <span className='match-score__value'>{report.matchScore}</span>
-                            <span className='match-score__pct'>%</span>
-                        </div>
-                        <p className='match-score__sub'>Strong match for this role</p>
-                    </div>
-
-                    <div className='sidebar-divider' />
-
                     {/* Skill Gaps */}
                     <div className='skill-gaps'>
-                        <p className='skill-gaps__label'>Skill Gaps</p>
+                        <p className='skill-gaps__label'>Skill gaps</p>
                         <div className='skill-gaps__list'>
-                            {report.skillGaps.map((gap, i) => (
+                            {!report.skillGaps.length && <p>No gaps identified.</p>} {report.skillGaps.map((gap, i) => (
                                 <span key={i} className={`skill-tag skill-tag--${gap.severity}`}>
-                                    {gap.skill}
+                                    <small>{gap.severity} priority</small>{gap.skill}
                                 </span>
                             ))}
                         </div>

@@ -1,4 +1,3 @@
-import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { useState, useRef } from "react"
 import { useNavigate } from "react-router"
@@ -70,10 +69,10 @@ const Home = () => {
     return (
         <div className='home-page'>
 
-            {/* Page Header */}
+            <div className="mast"><a href="/" className="brand">GetTheJob</a>{reports.length > 0 && <a href="#plans">My plans ↓</a>}</div>
             <header className='page-header'>
-                <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
-                <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
+                <h1>Build your <span className='highlight'>interview plan</span></h1>
+                <p>Compare your résumé with a job listing and practice questions tailored to the role.</p>
             </header>
 
             {/* Main Card */}
@@ -86,7 +85,7 @@ const Home = () => {
                             <span className='panel__icon'>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>
                             </span>
-                            <h2>Target Job Description</h2>
+                            <h2>Job description</h2>
                             <span className='badge badge--required'>Required</span>
                         </div>
                         <textarea
@@ -110,14 +109,14 @@ const Home = () => {
                             <span className='panel__icon'>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                             </span>
-                            <h2>Your Profile</h2>
+                            <h2>Your profile</h2>
                         </div>
 
-                        {/* Upload Resume */}
+                        {/* Upload résumé */}
                         <div className='upload-section'>
                             <label className='section-label'>
                                 Upload Resume
-                                <span className='badge badge--best'>Best Results</span>
+                                <span className='badge badge--best'>PDF</span>
                             </label>
                             <label className='dropzone' htmlFor='resume' tabIndex={0} role="button"
                                 onKeyDown={e => {
@@ -150,9 +149,9 @@ const Home = () => {
                         {/* OR Divider */}
                         <div className='or-divider'><span>OR</span></div>
 
-                        {/* Quick Self-Description */}
+                        {/* About you */}
                         <div className='self-description'>
-                            <label className='section-label' htmlFor='selfDescription'>Quick Self-Description</label>
+                            <label className='section-label' htmlFor='selfDescription'>About you</label>
                             <textarea
                                 onChange={(e) => { setSelfDescription(e.target.value) }}
                                 id='selfDescription'
@@ -174,23 +173,23 @@ const Home = () => {
 
                 {/* Card Footer */}
                 <div className='interview-card__footer'>
-                    <span className='footer-info'>AI-Powered Strategy Generation &bull; Approx 30s</span>
+                    <span className='footer-info'>Your keyword check appears first.</span>
                     <button
                         onClick={handleGenerateReport}
                         className='generate-btn'>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" /></svg>
-                        Generate My Interview Strategy
+                        Generate interview plan
                     </button>
                 </div>
             </div>
 
             {/* Recent Reports List */}
             {reports.length > 0 && (
-                <section className='recent-reports'>
-                    <h2>My Recent Interview Plans</h2>
+                <section id='plans' className='recent-reports'>
+                    <h2>Recent plans</h2>
                     <ul className='reports-list'>
                         {reports.map(report => (
-                            <li key={report._id} className='report-item' onClick={() => navigate(`/interview/${report._id}`)}>
+                            <li tabIndex={0} role="link" onKeyDown={e => {if(e.key==="Enter") e.currentTarget.click()}} key={report._id} className='report-item' onClick={() => navigate(`/interview/${report._id}`)}>
                                 <h3>{report.title || 'Untitled Position'}</h3>
                                 <p className='report-meta'>Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
                                 <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>Match Score: {report.matchScore}%</p>
@@ -200,12 +199,7 @@ const Home = () => {
                 </section>
             )}
 
-            {/* Page Footer */}
-            <footer className='page-footer'>
-                <a href='#'>Privacy Policy</a>
-                <a href='#'>Terms of Service</a>
-                <a href='#'>Help Center</a>
-            </footer>
+            
         </div>
     )
 }
