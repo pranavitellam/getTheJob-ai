@@ -18,3 +18,8 @@ const listings=cases.map(([,title])=>({title,location:"Bengaluru",skills:title==
 listings.push({title:"JavaScript Engineer",location:"Bangalore",skills:[]})
 for(const [role,title] of cases)assert.deepEqual(search(listings,{role,place:"Bangalore"}).map(j=>j.title),[title],role)
 console.log("12 role matching assertions passed")
+const extra=[{title:"Backend Developer",location:"Pune",skills:["Java"]},{title:"Software Development Engineer",location:"Mumbai",skills:[]},{title:"Graduate Engineer",location:"Ahmedabad",skills:["Java"],early:true}]
+assert.equal(search(extra,{role:"Software Engineer",place:"Bangalore, Pune"}).length,1)
+assert.equal(search(extra,{role:"Software Engineer",place:"India"}).length,2)
+assert.equal(search(extra,{role:"Java developer",place:"India",early:true}).length,1)
+console.log("Multiple locations, related titles and graduate results passed")

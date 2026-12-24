@@ -1,4 +1,8 @@
 const aliases=[
+ [/\bsoftware development engineer\b/g,"software engineer"],[/\bprogrammer\b/g,"software engineer"],
+ [/\b(?:internship|interns)\b/g,"intern"],[/\bdata analytics\b/g,"data analyst"],
+ [/\b(?:recruiter|recruiters)\b/g,"recruiting"],[/\bdev ops\b/g,"devops"],
+ [/\bbombay\b/g,"mumbai"],[/\bmadras\b/g,"chennai"],[/\bcalcutta\b/g,"kolkata"],
  [/\bbangalore\b/g,"bengaluru"],[/\bgurgaon\b/g,"gurugram"],
  [/\bml\b/g,"machine learning"],[/\bai\b/g,"artificial intelligence"],
  [/\b(?:sde|swe)\b/g,"software engineer"],[/\bdeveloper\b/g,"engineer"],
@@ -35,14 +39,14 @@ function prepare(jobs){
  return result
 }
 export function search(jobs,{role,place,early},description=""){
- const q=clean(role),where=clean(place),words=terms(q),profile=clean(description)
+ const q=clean(role),where=place.split(/[,;|]/).map(clean).filter(Boolean),words=terms(q),profile=clean(description)
  const {rows,counts}=prepare(jobs)
  const weights=words.map(w=>(generic.has(w)?0.35:1)*Math.log(2+jobs.length/(1+(counts.get(w)||0))))
  const sum=weights.reduce((a,b)=>a+b,0)||1
  const results=[]
  for(const {job,title,tokens,location,skills} of rows){
-   if(where&&!(where==="india"?cities.test(location):location.includes(where)))continue
-   if(early&&(!entry.test(title)||senior.test(title)))continue
+   if(where.length&&!where.some(w=>w==="india"?cities.test(location):location.includes(w)))continue
+   if(early&&(!(entry.test(title)||job.early||/\b(?:associate|trainees?|apprenticeship|university grad|graduate trainee|engineer 1|analyst i|analyst 1|campus hire)\b/.test(title))||senior.test(title)))continue
    const direct=contains(title,q)
    const hits=words.filter(w=>tokens.includes(w))
    const overlap=words.reduce((n,w,i)=>n+(tokens.includes(w)?weights[i]:0),0)/sum
@@ -53,8 +57,11 @@ export function search(jobs,{role,place,early},description=""){
    const related=specific&&((hits.length>=2&&overlap>=0.55)||
      (hits.length===1&&words.length>=2&&skills.includes(hits[0])&&words.filter(w=>!generic.has(w)).length>=2))
    const skill=skills.includes(q)
-   if(q&&!direct&&!full&&!skill&&!related&&!shared)continue
-   const reason=direct||full?"Title match":skill?"Skill mentioned":shared?"Shared description topics":"Related title"
+   const roleSkill=words.some(w=>skills.includes(w))&&hits.some(w=>generic.has(w))
+   const similar=(q==="software engineer"&&/\b(frontend|backend|fullstack|android|ios|platform|web) engineer\b/.test(title))||
+     (q==="data analyst"&&/\b(business intelligence|analytics) (engineer|analyst|specialist)\b/.test(title))
+   if(q&&!direct&&!full&&!skill&&!related&&!shared&&!similar&&!roleSkill)continue
+   const reason=direct||full?"Title match":skill?"Skill mentioned":shared?"Shared description topics":roleSkill?"Related skill":"Related title"
    const score=(direct?50:0)+overlap*30+(skill?12:0)+Math.min(matching.length,6)*4
    results.push({...job,score,matching,reason:q?reason:""})
  }
