@@ -1,0 +1,19 @@
+.jobs .toolnav,.jobs .rangeRow,.jobs .choices>div{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.jobs .toolnav{border-block:1px solid #b8c6bd;margin:18px 0 0}
+.jobs .toolnav button,.jobs .career button:not(.primary-button){padding:10px 6px;font-weight:bold;color:#0c493b;border-bottom:3px solid transparent;font-size:14px}
+.jobs .toolnav button[aria-pressed=true],.jobs .career button[aria-pressed=true]{border-color:#0c493b}
+.jobs .career{padding:22px 0;border-bottom:1px solid #b8c6bd;margin-bottom:18px}
+.jobs .career input:not([type=checkbox]),.jobs .career select{max-width:100%;background:white;border:1px solid #a5afa6;padding:9px;font-size:15px}
+.jobs .career input[type=number]{width:76px}
+.jobs .rangeRow{margin-block:14px}
+.jobs .rangeRow label{display:grid;gap:4px;font-size:14px}
+.jobs .rangeRow strong{font:28px Georgia;color:#0c493b;margin-right:auto}
+.jobs .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px 30px}
+.jobs .choices label{flex:1}
+.jobs .career button{margin-right:12px}
+.jobs button:disabled{opacity:.55;cursor:default}
+.jobs .career input[type=checkbox]{margin:5px}
+.jobs .career .primary-button{margin-left:6px}
+.jobs .track{float:right;text-decoration:underline;color:#0c493b;padding:5px}
+.jobs .toolnav button:hover,.jobs .career button:not(.primary-button):hover{background:#e5ece4}
+.jobs .message{color:#0c493b;font-weight:bold}
