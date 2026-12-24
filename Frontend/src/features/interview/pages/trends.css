@@ -1,0 +1,13 @@
+.trend{max-width:940px;margin:auto}
+.jobs .trend .filters{margin:20px 0;gap:16px}
+.jobs .trend .filters label{flex:1;min-width:min(160px,100%)}
+.jobs .trend select{width:100%}
+.trendValue{font-size:42px;color:#0c493b;font-weight:600;letter-spacing:-1px}
+.trendBars{display:flex;gap:clamp(1px,.3vw,5px);height:164px;margin-top:24px;border-bottom:1px solid #aab6ae}
+.trendBars div{flex:1;background:#eef2ed;display:flex;align-items:flex-end}
+.trendBars i{width:100%;background:#16674f}
+.trendBars div:hover i{background:#a46718}
+.trendDates{display:flex;justify-content:space-between}
+.trend summary{cursor:pointer;padding:12px 0;color:#0c493b;font-weight:bold}
+.trend table{width:100%;text-align:left;font-variant-numeric:tabular-nums;font-size:14px}
+.trend td,.trend th{border-bottom:1px solid #ccd6ce;padding:8px 0}
