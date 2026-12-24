@@ -2,6 +2,35 @@ const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
+// Returns the PDF text, or sends an error response and returns null.
+async function readPdf(file, res) {
+    if (file.buffer.toString("ascii",0,5) !== "%PDF-") {
+        res.status(400).json({message:"Please select a PDF."});
+        return null;
+    }
+    const parser = new pdfParse.PDFParse({data: new Uint8Array(file.buffer)});
+    try {
+        const text = (await parser.getText({pageJoiner:""})).text.trim();
+        if (!text) throw new Error("Empty PDF");
+        return text;
+    } catch {
+        res.status(422).json({message:"Please upload a readable text PDF."});
+        return null;
+    } finally {
+        await parser.destroy();
+    }
+}
+
+/**
+ * @description Reads résumé text for job matching. Nothing is stored.
+ */
+async function resumeTextController(req, res) {
+    if (!req.file) return res.status(400).json({message:"Please select a PDF."});
+    const text = await readPdf(req.file, res);
+    if (text === null) return;
+    res.json({text: text.slice(0, 20000)});
+}
+
 /**
  * @description Controller to generate interview report based on user self description, resume and job description.
  */
@@ -12,17 +41,8 @@ async function generateInterviewReportController(req, res) {
         return res.status(400).json({message:"Provide a job description and a PDF or self description."});
     let resume = "";
     if (req.file) {
-        if (req.file.buffer.toString("ascii",0,5) !== "%PDF-")
-            return res.status(400).json({message:"Please select a PDF."});
-        const parser = new pdfParse.PDFParse({data: new Uint8Array(req.file.buffer)});
-        try {
-            resume = (await parser.getText({pageJoiner:""})).text.trim();
-            if (!resume) throw new Error("Empty PDF");
-        } catch {
-            return res.status(422).json({message:"Please upload a readable text PDF."});
-        } finally {
-            await parser.destroy();
-        }
+        resume = await readPdf(req.file, res);
+        if (resume === null) return;
     }
     const stream = req.body.progress === "1";
     const send = data => res.write(JSON.stringify(data) + "\n");
@@ -139,4 +159,4 @@ async function generateResumePdfController(req, res) {
 
 }
 
-module.exports = { generateInterviewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+module.exports = { resumeTextController, generateInterviewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }

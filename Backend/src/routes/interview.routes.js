@@ -41,3 +41,5 @@ module.exports = interviewRouter;
 const jobs = require("./jobs")
 interviewRouter.get("/jobs", authMiddleware.authUser, jobs)
 interviewRouter.get("/jobs/refresh", jobs)
+// Résumé text for matching on the jobs page (not saved)
+interviewRouter.post("/resume/text", authMiddleware.authUser, upload.single("resume"), interviewController.resumeTextController)
