@@ -43,3 +43,21 @@ interviewRouter.get("/jobs", authMiddleware.authUser, jobs)
 interviewRouter.get("/jobs/refresh", jobs)
 const career = require("./career")
 interviewRouter.route("/career").get(authMiddleware.authUser,career.handle).post(authMiddleware.authUser,career.handle)
+
+interviewRouter.post("/jobs/profile",authMiddleware.authUser,upload.single("resume"),async(req,res)=>{
+    res.set("Cache-Control","no-store")
+    if(req.file?.buffer.toString("ascii",0,5)!=="%PDF-")
+        return res.status(400).json({message:"Choose a PDF file."})
+    let parser
+    try{
+        const {PDFParse}=require("pdf-parse")
+        parser=new PDFParse({data:new Uint8Array(req.file.buffer)})
+        const {text}=await parser.getText({pageJoiner:" "})
+        if(!text.trim())throw Error()
+        return res.json({text:text.slice(0,80000)})
+    }catch{
+        return res.status(422).json({message:"Use a text PDF. Scanned or locked files cannot be read."})
+    }finally{
+        if(parser)await parser.destroy().catch(()=>{})
+    }
+})
