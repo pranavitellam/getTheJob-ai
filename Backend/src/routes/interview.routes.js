@@ -61,3 +61,6 @@ interviewRouter.post("/jobs/profile",authMiddleware.authUser,upload.single("resu
         if(parser)await parser.destroy().catch(()=>{})
     }
 })
+
+const research=require("./research")
+interviewRouter.route("/jobs/research").get(authMiddleware.authUser,research.handle).post(authMiddleware.authUser,research.handle)
