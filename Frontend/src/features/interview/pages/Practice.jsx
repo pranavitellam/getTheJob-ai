@@ -22,6 +22,7 @@ function Review({rows}){
  </>
 }
 export default function Practice({report,active}){
+ const [role,setRole]=useState("")
  const [mode,setMode]=useState("mixed"),[round,setRound]=useState(null)
  const [rows,setRows]=useState([]),[answer,setAnswer]=useState("")
  const [busy,setBusy]=useState(false),[error,setError]=useState("")
@@ -58,7 +59,7 @@ export default function Practice({report,active}){
   setBusy(true);setError("")
   try{
    const {data}=await api.post("/api/interview/practice/"+report._id,{
-    kind:item.kind,index:item.index,answer:answer.trim(),
+    role,kind:item.kind,index:item.index,answer:answer.trim(),
     previous:previous?{answer:previous.answer,followUp:previous.followUp}:undefined
    },{timeout:60000})
    if(!Array.isArray(data.scores))throw Error()
@@ -71,7 +72,8 @@ export default function Practice({report,active}){
   <div className="practice-body">
    <small>Mock interview · {report.title}</small>
    {!round?<><h2>Practice out loud or in writing</h2>
-    <p>Each question from your plan gets one follow-up based on your answer. See feedback after the last turn.</p>
+    <p>Each question gets one follow-up based on your answer. See feedback after the last turn.</p>
+    {report._id==="quick"&&<label>Target role (optional)<textarea rows="1" value={role} maxLength={100} placeholder="Enter a role for tailored feedback" onChange={e=>setRole(e.target.value)}/><p>Start with general questions here. For personalized questions, choose Mock interview inside a saved plan.</p></label>}
     <label>Interview type
      <select value={mode} onChange={e=>setMode(e.target.value)}>
       <option value="mixed">All available topics · {2*kinds.length} turns</option>
