@@ -1,0 +1,13 @@
+.practice-body{width:100%;min-width:0;line-height:1.55;overflow-wrap:anywhere;padding-bottom:2rem}
+.practice-body h2{font-size:clamp(21px,2vw,30px);line-height:1.28;letter-spacing:-.02em;margin:18px 0}
+.practice-body p,.practice-body details,.practice-body ol{margin:14px 0;font-size:15px;white-space:pre-wrap}
+.practice-body ol{padding-left:22px}
+.practice-body li{margin-bottom:10px}
+.practice-body small{font-weight:600;letter-spacing:.04em}
+.practice-body summary{cursor:pointer;font-weight:600;padding:12px 0;border-top:1px solid #baccc6}
+.practice-body textarea,.practice-body select{display:block;width:100%;font:400 16px/1.5 system-ui;background:#fff;color:#192922;border:1px solid #9bada6;padding:12px;border-radius:6px;margin-top:8px;box-sizing:border-box}
+.practice-body button{background:#145747;color:white;border:1px solid #145747;border-radius:6px;padding:12px 18px;font-weight:600;cursor:pointer}
+.practice-body button.dictate{background:white;color:#145747}
+.practice-body button:disabled{opacity:.55;cursor:default}
+.practice-body progress{accent-color:#145747;width:100%;height:10px}
+.practice-body .rubric{display:grid;grid-template-columns:8em 1fr 4em;gap:10px;align-items:center;margin:10px 0;font-size:14px}
