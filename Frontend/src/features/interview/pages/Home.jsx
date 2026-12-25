@@ -1,3 +1,4 @@
+import Compare from "./Compare"
 import {useAuth} from "../../auth/hooks/useAuth.js"
 import Jobs from "./Jobs"
 import { useInterview } from '../hooks/useInterview.js'
@@ -42,6 +43,7 @@ const Home = () => {
         if (data?._id) navigate(`/interview/${data._id}`)
     }
 
+    if (new URLSearchParams(window.location.search).has("compare")) return <div className="home-page"><header className="mast"><a className="brand" href="/">GetTheJob</a><a href="/">Interview plans</a>{signOut}</header><Compare /></div>
     if (new URLSearchParams(window.location.search).has("jobs")) return <div className="home-page"><header className="mast"><a className="brand" href="/">GetTheJob</a><a href="/">Interview plans</a>{signOut}</header><Jobs /></div>
 
     if (loading && progress) {
@@ -79,7 +81,7 @@ const Home = () => {
     return (
         <div className='home-page'>
 
-            <div className="mast"><a href="/" className="brand">GetTheJob</a><a href="/?jobs=1">Off-campus jobs</a>{signOut}{reports.length > 0 && <a href="#plans">My plans ↓</a>}</div>
+            <div className="mast"><a href="/" className="brand">GetTheJob</a><a href="/?compare=1">Résumé check</a><a href="/?jobs=1">Off-campus jobs</a>{signOut}{reports.length > 0 && <a href="#plans">My plans ↓</a>}</div>
             <header className='page-header'>
                 <h1>Build your <span className='highlight'>interview plan</span></h1>
                 <p>Compare your résumé with a job listing and practice questions tailored to the role.</p>

@@ -1,0 +1,15 @@
+.compare{width:min(920px,92%);margin:3rem auto;color:#182e2a;line-height:1.5;padding-bottom:4rem;overflow-wrap:anywhere}
+.compare h1,.compare h2{letter-spacing:-.035em;margin:12px 0}
+.compare h1{font-size:clamp(32px,5vw,52px)}
+.compare p{margin:6px 0 16px;color:#475d58}
+.compare fieldset{border:0;min-width:0;padding:0;margin:24px 0}
+.compare label{display:block;font-weight:600;font-size:14px}
+.compare textarea,.compare input{display:block;box-sizing:border-box;width:100%;margin:7px 0 16px;padding:12px;border:1px solid #acbdb7;border-radius:6px;font:400 16px/1.45 system-ui;background:white;color:#182e2a}
+.compare button{background:#175444;color:white;border:none;border-radius:6px;padding:13px 24px;font-weight:600;cursor:pointer}
+.compare .versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+.compare .versions>*{min-width:0}
+.compare article{background:white;border:1px solid #ccd7d3;padding:22px;border-radius:10px;margin-bottom:18px}
+.compare article h2{font-size:32px;color:#175444}
+.compare section{border-top:1px solid #dde5e2;padding:14px 0;font-size:15px}
+.compare summary{cursor:pointer;color:#14634c;font-weight:600}
+.home-page .mast{flex-wrap:wrap;height:auto;min-height:66px}
