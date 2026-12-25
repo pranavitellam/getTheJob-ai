@@ -1,0 +1,14 @@
+.jobs.progressPage{max-width:970px;width:92%;margin:32px auto 80px;line-height:1.5;overflow-wrap:anywhere;display:block}
+.progressPage section{margin-top:24px;border-top:1px solid #acbdb7;padding:22px 0}
+.progressPage h2,.progressPage h3,.progressPage p,.progressPage details{margin:14px 0}
+.progressPage fieldset{border:none;padding:0;min-width:0}
+.progressPage .career>h3{display:none}
+.progressPage summary,.progressPage a{color:#155944;cursor:pointer;font-weight:600}
+.progressPage form{display:grid;gap:10px;max-width:510px}
+.progressPage form input,.progressPage select{display:block;background:white;color:#16372c;border:1px solid #acbdb7;padding:9px;border-radius:5px;max-width:100%}
+.progressPage form input{width:100%;box-sizing:border-box}
+.progressPage .gradeLine{display:grid;grid-template-columns:8em 1fr 3em;gap:10px;align-items:center;margin:8px 0}
+.progressPage progress{accent-color:#155944;width:100%}
+.progressPage .scoreBars{display:flex;align-items:end;gap:12px;overflow:auto;padding:12px 0;border-bottom:1px solid #acbdb7}
+.progressPage .scoreBars>div{text-align:center;min-width:45px}
+.progressPage .scoreBars>div>div{background:#226454;margin:4px auto;width:28px;border-radius:4px 4px 0 0}

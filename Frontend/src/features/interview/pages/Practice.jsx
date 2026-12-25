@@ -22,6 +22,15 @@ function Review({rows}){
  </>
 }
 export default function Practice({report,active}){
+ const [saved,saveStatus]=useState("")
+ async function remember(){
+  saveStatus("Saving…")
+  try{
+   const r=await api.post("/api/interview/career",{action:"summary",mode:round.length===2?"mixed":round[0].kind,role:role||report.title,grades:rows.map(r=>r.scores)})
+   if(!r.data.saved)throw Error()
+   saveStatus("Saved")
+  }catch{saveStatus("Retry saving scores")}
+ }
  const [role,setRole]=useState("")
  const [mode,setMode]=useState("mixed"),[round,setRound]=useState(null)
  const [rows,setRows]=useState([]),[answer,setAnswer]=useState("")
@@ -37,6 +46,7 @@ export default function Practice({report,active}){
  const question=previous?.followUp||item?.question
  function start(){
   const selected=mode==="mixed"?kinds:[mode]
+  saveStatus("")
   setRound(selected.map(kind=>{
    const pool=report[kind+"Questions"]
    const index=Math.floor(Math.random()*pool.length)
@@ -84,7 +94,9 @@ export default function Practice({report,active}){
     <button disabled={!kinds.length} onClick={start}>Start interview</button>
    </>:finished?<><Review rows={rows}/>
     <p>AI feedback is a practice estimate. Check technical claims before relying on them.</p>
-    <button onClick={()=>{setRows([]);setRound(null)}}>Practice again</button>
+    <p>Save the role, date, interview type and average scores to your account. Answers and audio are excluded.</p>
+    <button disabled={saved==="Saved"||saved==="Saving…"} onClick={remember}>{saved||"Save scores"}</button> <a href="/?progress=1">My progress</a><p/>
+    <button disabled={saved==="Saving…"} onClick={()=>{setRows([]);setRound(null)}}>Practice again</button>
    </>:<>
     <p>Turn {rows.length+1} of {round.length*2} · {item.kind}{previous?" follow-up":""}</p>
     <progress aria-label="Turns completed" max={round.length*2} value={rows.length}/>
