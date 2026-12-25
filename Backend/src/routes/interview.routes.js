@@ -64,3 +64,7 @@ interviewRouter.post("/jobs/profile",authMiddleware.authUser,upload.single("resu
 
 const research=require("./research")
 interviewRouter.route("/jobs/research").get(authMiddleware.authUser,research.handle).post(authMiddleware.authUser,research.handle)
+
+interviewRouter.post("/practice/:id",authMiddleware.authUser,require("./practice").handler(
+    filter=>require("../models/interviewReport.model").findOne(filter).select("title technicalQuestions.question behavioralQuestions.question").lean()
+))
