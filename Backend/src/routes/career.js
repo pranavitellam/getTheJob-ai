@@ -16,13 +16,24 @@ async function mail(owner,subject,body,key){
 }
 async function state(owner){
  const p=await profiles().findOne({_id:owner})
- return {items:await rows().find({owner}).sort({updated:-1}).toArray(),watch:p?.watch||null,email:!!p?.email,available:configured()}
+ return {sessions:p?.sessions||[],items:await rows().find({owner}).sort({updated:-1}).toArray(),watch:p?.watch||null,email:!!p?.email,available:configured()}
 }
 async function handle(req,res){
+ res.set("Cache-Control","no-store")
  const owner=String(req.user.id)
  if(req.method==="GET")return res.json(await state(owner))
  const body=req.body||{},now=Date.now(),bad=message=>res.status(400).json({message})
- if(body.action==="track"){
+ if(body.action==="summary"){
+   const session=require("./progress").buildSummary(body)
+   if(!session)return bad("Invalid session summary.")
+   await profiles().updateOne({_id:owner},{$push:{sessions:{$each:[session],$slice:-50}}},{upsert:true})
+   return res.json({saved:true})
+ }else if(body.action==="external"){
+   const job=require("./progress").external(body)
+   if(!job)return bad("Use a company name, role and public HTTPS listing link.")
+   const result=await rows().updateOne({_id:owner+"|"+job.url},{$setOnInsert:{...job,owner,stage:"Saved",updated:now}},{upsert:true})
+   if(!result.upsertedCount)return bad("You already track this opening.")
+ }else if(body.action==="track"){
    const stage=body.stage
    if(!stages.includes(stage)||typeof body.url!=="string"||body.url.length>2000)return bad("Invalid application.")
    const id=owner+"|"+body.url
