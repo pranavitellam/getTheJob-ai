@@ -1,3 +1,4 @@
+const samples=require("./samples.json")
 const dimensions=["accuracy","reasoning","completeness","clarity"]
 const limits=new Map()
 function allow(id){
@@ -26,19 +27,21 @@ function handler(find,review=evaluate){
   res.set("Cache-Control","no-store")
   const {kind,index,answer,previous}=req.body||{}
   const id=req.params.id
-  if(!/^[a-f0-9]{24}$/i.test(id)||!["technical","behavioral"].includes(kind)||!Number.isInteger(index)||index<0||!valid(answer,3000)||
+  if(!(id==="quick"||/^[a-f0-9]{24}$/i.test(id))||!["technical","behavioral"].includes(kind)||!Number.isInteger(index)||index<0||!valid(answer,3000)||
     (previous!==undefined&&(!valid(previous?.answer,3000)||!valid(previous?.followUp,600))))
     return res.status(400).json({message:"Check your question and answer length."})
   if(!allow(String(req.user.id)))return res.status(429).json({message:"Please wait one minute before retrying."})
-  const plan=await find({_id:id,user:req.user.id})
+  const plan=id==="quick"?samples:await find({_id:id,user:req.user.id})
   const question=plan?.[kind+"Questions"]?.[index]?.question
   if(!question)return res.status(404).json({message:"This interview question is unavailable."})
   try{
-   const result=await review({role:plan.title,kind,question:previous?.followUp||question,answer,
+   const result=await review({role:id==="quick"&&valid(req.body.role,100)?req.body.role:plan.title,kind,question:previous?.followUp||question,answer,
     ...(previous?{previous:{question,answer:previous.answer}}:{})})
    if(dimensions.some(k=>!Number.isInteger(result[k])||result[k]<0||result[k]>5)||!valid(result.strength,1200)||!valid(result.improve,1200)||(!previous&&!valid(result.followUp,600)))throw Error()
    return res.json({scores:dimensions.map(k=>result[k]),strength:result.strength,improve:result.improve,...previous?{}:{followUp:result.followUp}})
-  }catch{
+  }catch(e){
+   const issue=({400:"Request rejected",403:"Provider access denied",404:"Model unavailable",429:"Usage limit reached",503:"Provider busy"})[e.status]
+   if(issue)return res.status(503).json({message:issue+". Keep your answer and retry later."})
    return res.status(503).json({message:"The coach is unavailable. Your answer is still here. Try again shortly."})
   }
  }

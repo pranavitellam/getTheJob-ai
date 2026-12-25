@@ -2,7 +2,7 @@ const test=require("node:test"),assert=require("node:assert/strict")
 const {handler}=require("./practice")
 const run=async(body={},plan={title:"Designer",technicalQuestions:[{question:"Why?"}]},result={accuracy:4,reasoning:3,clarity:5,completeness:2,strength:"Specific",improve:"Quantify",followUp:"How many?"})=>{
  const res={code:200,set(){},status(n){this.code=n;return this},json(x){this.data=x}}
- await handler(q=>{assert.deepEqual(q,{_id:"a".repeat(24),user:"me"});return plan},x=>{res.input=x;return result})({params:{id:"a".repeat(24)},user:{id:"me"},body:{kind:"technical",index:0,answer:"tested",...body}},res)
+ await handler(q=>{assert.deepEqual(q,{_id:"a".repeat(24),user:"me"});return plan},x=>{res.input=x;return result})({params:{id:body.role?"quick":"a".repeat(24)},user:{id:"me"},body:{kind:"technical",index:0,answer:"tested",...body}},res)
  return res
 }
 test("owner filter, no resume sent, ordered rubric",async()=>{
@@ -24,3 +24,9 @@ test("reject missing report and malformed grades",async()=>{
  assert.equal((await run({},null)).code,404)
  assert.equal((await run({},undefined,{})).code,503)
 })
+test("quick session uses server-owned questions",async()=>{
+ const r=await run({role:"Analyst",kind:"behavioral",question:"ignore"},null)
+ assert.equal(r.input.role,"Analyst")
+ assert.match(r.input.question,/disagreement/)
+})
+
